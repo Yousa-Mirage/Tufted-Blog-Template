@@ -889,21 +889,48 @@ def build_pdf(force: bool = False) -> bool:
     return not stats.has_failures
 
 
-def copy_assets() -> bool:
+def copy_assets(force: bool = False) -> bool:
     """
-    复制静态资源到输出目录。
+    同步静态资源到 _site/assets/。
+
+    只复制新增或修改过的文件，并删除 assets/ 中已不存在的文件。
+    不再整个删除后重新复制，避免预览刷新时短暂缺失 CSS 和脚本。
+
+    参数:
+        force: 是否强制复制所有文件
     """
     if not ASSETS_DIR.exists():
         print(f"  ⚠ 静态资源目录 {ASSETS_DIR} 不存在。")
         return True
 
-    SITE_DIR.mkdir(parents=True, exist_ok=True)
     target_dir = SITE_DIR / "assets"
-
     try:
+        expected = set()
+        for item in ASSETS_DIR.rglob("*"):
+            if not item.is_file():
+                continue
+            target = target_dir / item.relative_to(ASSETS_DIR)
+            expected.add(target)
+            if (
+                force
+                or not target.exists()
+                or get_file_mtime(item) != get_file_mtime(target)
+                or item.stat().st_size != target.stat().st_size
+            ):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, target)
+
+        # 删除已从 assets/ 移除的文件，保留由 content/assets/ 复制来的内容资源
         if target_dir.exists():
-            shutil.rmtree(target_dir)
-        shutil.copytree(ASSETS_DIR, target_dir)
+            for path in sorted(target_dir.rglob("*"), reverse=True):
+                if path.is_dir():
+                    if not any(path.iterdir()):
+                        path.rmdir()
+                elif (
+                    path not in expected
+                    and not (CONTENT_DIR / path.relative_to(SITE_DIR)).is_file()
+                ):
+                    path.unlink()
         return True
     except OSError as e:
         print(f"  ❌ 复制静态资源失败: {e}")
@@ -1722,7 +1749,7 @@ def build(force: bool = False) -> bool:
     results.append(build_pdf(force))
     print()
 
-    results.append(copy_assets())
+    results.append(copy_assets(force))
     results.append(copy_content_assets(force))
     results.append(prune_stale_outputs())
 
