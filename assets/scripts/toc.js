@@ -10,7 +10,9 @@
 
   function headingText(heading) {
     const clone = heading.cloneNode(true);
-    clone.querySelectorAll(NOTE_SELECTOR).forEach((note) => note.remove());
+    for (const note of clone.querySelectorAll(NOTE_SELECTOR)) {
+      note.remove();
+    }
     return clone.textContent.replace(/\s+/g, " ").trim();
   }
 

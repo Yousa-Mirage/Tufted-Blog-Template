@@ -457,6 +457,7 @@ QUOTE BLOCKS
 
 /* Native quotes and theorion blocks */
 :is(blockquote.quote-block, div[style*="border-inline-start"]) {
+  /* biome-ignore lint/complexity/noImportantStyles: theorion blocks set an inline width */
   width: 55% !important;
   font-size: 1.4rem;
   line-height: 2.2rem;
@@ -467,6 +468,7 @@ QUOTE BLOCKS
   box-sizing: border-box;
 
   & :is(blockquote.quote-block, div[style*="border-inline-start"]) {
+    /* biome-ignore lint/complexity/noImportantStyles: must override the outer !important width */
     width: 100% !important;
     margin: 0.5em 0;
   }
@@ -485,6 +487,7 @@ QUOTE BLOCKS
   }
 
   @media (max-width: 760px) {
+    /* biome-ignore lint/complexity/noImportantStyles: must override the outer !important width */
     width: 100% !important;
   }
 }

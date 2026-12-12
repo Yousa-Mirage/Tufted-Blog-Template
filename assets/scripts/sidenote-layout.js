@@ -28,7 +28,9 @@ function createController(section) {
 }
 
 function resetHorizontalOffsets(controller) {
-  controller.notes.forEach((note) => note.style.removeProperty("translate"));
+  for (const note of controller.notes) {
+    note.style.removeProperty("translate");
+  }
 }
 
 function measureController(controller) {
@@ -103,7 +105,9 @@ function init() {
       : null;
   controllers.forEach((controller) => {
     resizeObserver?.observe(controller.section);
-    controller.notes.forEach((note) => resizeObserver?.observe(note));
+    for (const note of controller.notes) {
+      resizeObserver?.observe(note);
+    }
     controller.section.addEventListener("load", scheduleLayout, true);
     controller.section.addEventListener("toggle", scheduleLayout, true);
   });
