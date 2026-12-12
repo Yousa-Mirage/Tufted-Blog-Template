@@ -43,6 +43,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import textwrap
 import threading
 import time
 from collections.abc import Callable
@@ -319,15 +320,15 @@ def get_html_route(output: Path) -> str:
     )
 
 
-def run_typst_command(args: list[str]) -> bool:
+def run_typst_command(args: list[str]) -> tuple[bool, str]:
     """
-    运行 typst 命令。
+    运行 typst 命令。可在多个线程中同时调用，因此不直接打印输出。
 
     参数:
         args: typst 命令参数列表
 
     返回:
-        bool: 命令是否成功执行
+        tuple[bool, str]: 命令是否成功执行，以及失败时的错误信息
     """
     try:
         result = subprocess.run(
@@ -337,19 +338,42 @@ def run_typst_command(args: list[str]) -> bool:
             encoding="utf-8",
             check=False,
         )
-        if result.returncode != 0:
-            print(f"  ❌ Typst 错误: {result.stderr.strip()}")
-            return False
-        return True
     except FileNotFoundError:
-        print(
-            "  ❌ 错误: 未找到 typst 命令。请确保已安装 Typst 并添加到 PATH 环境变量中。"
+        return False, (
+            "未找到 typst 命令。请确保已安装 Typst 并添加到 PATH 环境变量中。\n"
+            "📝 安装说明: https://typst.app/open-source/#download"
         )
-        print("  📝 安装说明: https://typst.app/open-source/#download")
-        return False
     except (OSError, UnicodeError) as e:
-        print(f"  ❌ 执行 typst 命令时出错: {e}")
-        return False
+        return False, f"执行 typst 命令时出错: {e}"
+    if result.returncode != 0:
+        return False, result.stderr.strip()
+    return True, ""
+
+
+def run_typst_jobs(jobs: list[list[str]]) -> list[bool]:
+    """
+    并行运行多个 typst 命令，并按提交顺序输出错误信息。
+
+    参数:
+        jobs: typst 命令参数列表，每项的最后两个参数为源文件和输出路径
+
+    返回:
+        list[bool]: 每个命令是否成功执行
+    """
+    if not jobs:
+        return []
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as executor:
+        results = list(executor.map(run_typst_command, jobs))
+
+    reported = set()
+    for args, (ok, message) in zip(jobs, results, strict=True):
+        if not ok:
+            print(f"  ❌ {args[-2]} 编译失败")
+            # 同一源文件编译出的多个页面（如标签页）只显示一次相同的信息
+            if message and message not in reported:
+                reported.add(message)
+                print(textwrap.indent(message, "    "))
+    return [ok for ok, _ in results]
 
 
 # ============================================================================
@@ -381,6 +405,7 @@ def _compile_files(
         BuildStats: 构建统计信息
     """
     stats = BuildStats()
+    jobs = []
 
     for typ_file in files:
         output_path = get_output_path_func(typ_file)
@@ -396,13 +421,13 @@ def _compile_files(
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # 构建编译参数
-        args = build_args_func(typ_file, output_path)
+        jobs.append(build_args_func(typ_file, output_path))
 
-        if run_typst_command(args):
+    # 页面之间互不依赖，可以并行编译
+    for ok in run_typst_jobs(jobs):
+        if ok:
             stats.success += 1
         else:
-            print(f"  ❌ {typ_file} 编译失败")
             stats.failed += 1
 
     return stats
@@ -625,10 +650,7 @@ def build_tags(
         return True
 
     def run_jobs() -> bool:
-        if not jobs:
-            return True
-        with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as executor:
-            results = list(executor.map(run_typst_command, jobs))
+        results = run_typst_jobs(jobs)
         jobs.clear()
         return all(results)
 
