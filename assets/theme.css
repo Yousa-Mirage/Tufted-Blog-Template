@@ -10,100 +10,100 @@ CSS CUSTOM PROPERTIES (Theme Variables)
 *******************************************************************************/
 
 :root {
-	/* Light mode colors (default) */
-	--theme-bg: #fffff8;
-	--theme-text: #111;
-	--theme-heading: #111;
-	--theme-code-bg: #f7f7f7;
-	--theme-code-text: inherit;
-	--theme-code-border: #e7e7e7;
-	--theme-pre-bg: #f7f7f7;
-	--theme-pre-border: #e0e0e0;
-	--theme-line-numbers-border: #ddd;
-	--theme-line-numbers-text: #aaa;
-	--theme-copy-btn-bg: #fff;
-	--theme-copy-btn-text: #666;
-	--theme-copy-btn-border: #ccc;
-	--theme-copy-btn-hover-bg: #f0f0f0;
-	--theme-copy-btn-hover-text: #333;
-	--theme-copy-btn-copied-bg: #e6fffa;
-	--theme-copy-btn-copied-text: #008000;
-	--theme-copy-btn-copied-border: #008000;
-	--theme-table-border: #ccc;
-	--theme-table-header-bg: #f5f5f5;
-	--theme-table-row-even: #fafafa;
-	--theme-table-row-hover: #f0f0f0;
-	--theme-math-filter: none;
-	--theme-icon: #555;
-	--theme-back-to-top: #555;
-	--theme-back-to-top-hover: #111;
-	--theme-text-color-min-lightness: 0;
+  /* Light mode colors (default) */
+  --theme-bg: #fffff8;
+  --theme-text: #111;
+  --theme-heading: #111;
+  --theme-code-bg: #f7f7f7;
+  --theme-code-text: inherit;
+  --theme-code-border: #e7e7e7;
+  --theme-pre-bg: #f7f7f7;
+  --theme-pre-border: #e0e0e0;
+  --theme-line-numbers-border: #ddd;
+  --theme-line-numbers-text: #aaa;
+  --theme-copy-btn-bg: #fff;
+  --theme-copy-btn-text: #666;
+  --theme-copy-btn-border: #ccc;
+  --theme-copy-btn-hover-bg: #f0f0f0;
+  --theme-copy-btn-hover-text: #333;
+  --theme-copy-btn-copied-bg: #e6fffa;
+  --theme-copy-btn-copied-text: #008000;
+  --theme-copy-btn-copied-border: #008000;
+  --theme-table-border: #ccc;
+  --theme-table-header-bg: #f5f5f5;
+  --theme-table-row-even: #fafafa;
+  --theme-table-row-hover: #f0f0f0;
+  --theme-math-filter: none;
+  --theme-icon: #555;
+  --theme-back-to-top: #555;
+  --theme-back-to-top-hover: #111;
+  --theme-text-color-min-lightness: 0;
 }
 
 /* Dark mode variables */
 html[data-theme="dark"],
 html:not([data-theme]) {
-	--theme-bg: #151515;
-	--theme-text: #ddd;
-	--theme-heading: #eee;
-	--theme-code-bg: #2d2d2d;
-	--theme-code-text: #e8e8e8;
-	--theme-code-border: #3d3d3d;
-	--theme-pre-bg: #2d2d2d;
-	--theme-pre-border: #3d3d3d;
-	--theme-line-numbers-border: #555;
-	--theme-line-numbers-text: #666;
-	--theme-copy-btn-bg: #333;
-	--theme-copy-btn-text: #ccc;
-	--theme-copy-btn-border: #555;
-	--theme-copy-btn-hover-bg: #444;
-	--theme-copy-btn-hover-text: #eee;
-	--theme-copy-btn-copied-bg: #1a4d3a;
-	--theme-copy-btn-copied-text: #5fda9d;
-	--theme-copy-btn-copied-border: #5fda9d;
-	--theme-table-border: #444;
-	--theme-table-header-bg: #333;
-	--theme-table-row-even: #2a2a2a;
-	--theme-table-row-hover: #383838;
-	--theme-math-filter: invert(1) hue-rotate(180deg);
-	--theme-icon: #bbb;
-	--theme-back-to-top: #bbb;
-	--theme-back-to-top-hover: #fff;
-	/* Lift dark custom text colors to stay readable on the dark background */
-	--theme-text-color-min-lightness: 0.72;
+  --theme-bg: #151515;
+  --theme-text: #ddd;
+  --theme-heading: #eee;
+  --theme-code-bg: #2d2d2d;
+  --theme-code-text: #e8e8e8;
+  --theme-code-border: #3d3d3d;
+  --theme-pre-bg: #2d2d2d;
+  --theme-pre-border: #3d3d3d;
+  --theme-line-numbers-border: #555;
+  --theme-line-numbers-text: #666;
+  --theme-copy-btn-bg: #333;
+  --theme-copy-btn-text: #ccc;
+  --theme-copy-btn-border: #555;
+  --theme-copy-btn-hover-bg: #444;
+  --theme-copy-btn-hover-text: #eee;
+  --theme-copy-btn-copied-bg: #1a4d3a;
+  --theme-copy-btn-copied-text: #5fda9d;
+  --theme-copy-btn-copied-border: #5fda9d;
+  --theme-table-border: #444;
+  --theme-table-header-bg: #333;
+  --theme-table-row-even: #2a2a2a;
+  --theme-table-row-hover: #383838;
+  --theme-math-filter: invert(1) hue-rotate(180deg);
+  --theme-icon: #bbb;
+  --theme-back-to-top: #bbb;
+  --theme-back-to-top-hover: #fff;
+  /* Lift dark custom text colors to stay readable on the dark background */
+  --theme-text-color-min-lightness: 0.72;
 }
 
 /* System preference: only apply dark variables when no explicit theme is set */
 @media (prefers-color-scheme: light) {
-	html:not([data-theme]) {
-		--theme-bg: #fffff8;
-		--theme-text: #111;
-		--theme-heading: #111;
-		--theme-code-bg: #f7f7f7;
-		--theme-code-text: inherit;
-		--theme-code-border: #e7e7e7;
-		--theme-pre-bg: #f7f7f7;
-		--theme-pre-border: #e0e0e0;
-		--theme-line-numbers-border: #ddd;
-		--theme-line-numbers-text: #aaa;
-		--theme-copy-btn-bg: #fff;
-		--theme-copy-btn-text: #666;
-		--theme-copy-btn-border: #ccc;
-		--theme-copy-btn-hover-bg: #f0f0f0;
-		--theme-copy-btn-hover-text: #333;
-		--theme-copy-btn-copied-bg: #e6fffa;
-		--theme-copy-btn-copied-text: #008000;
-		--theme-copy-btn-copied-border: #008000;
-		--theme-table-border: #ccc;
-		--theme-table-header-bg: #f5f5f5;
-		--theme-table-row-even: #fafafa;
-		--theme-table-row-hover: #f0f0f0;
-		--theme-math-filter: none;
-		--theme-icon: #555;
-		--theme-back-to-top: #555;
-		--theme-back-to-top-hover: #111;
-		--theme-text-color-min-lightness: 0;
-	}
+  html:not([data-theme]) {
+    --theme-bg: #fffff8;
+    --theme-text: #111;
+    --theme-heading: #111;
+    --theme-code-bg: #f7f7f7;
+    --theme-code-text: inherit;
+    --theme-code-border: #e7e7e7;
+    --theme-pre-bg: #f7f7f7;
+    --theme-pre-border: #e0e0e0;
+    --theme-line-numbers-border: #ddd;
+    --theme-line-numbers-text: #aaa;
+    --theme-copy-btn-bg: #fff;
+    --theme-copy-btn-text: #666;
+    --theme-copy-btn-border: #ccc;
+    --theme-copy-btn-hover-bg: #f0f0f0;
+    --theme-copy-btn-hover-text: #333;
+    --theme-copy-btn-copied-bg: #e6fffa;
+    --theme-copy-btn-copied-text: #008000;
+    --theme-copy-btn-copied-border: #008000;
+    --theme-table-border: #ccc;
+    --theme-table-header-bg: #f5f5f5;
+    --theme-table-row-even: #fafafa;
+    --theme-table-row-hover: #f0f0f0;
+    --theme-math-filter: none;
+    --theme-icon: #555;
+    --theme-back-to-top: #555;
+    --theme-back-to-top-hover: #111;
+    --theme-text-color-min-lightness: 0;
+  }
 }
 
 /*******************************************************************************
@@ -111,13 +111,13 @@ THEME STYLES (using CSS variables)
 *******************************************************************************/
 
 html {
-	background-color: var(--theme-bg);
-	color: var(--theme-text);
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
 }
 
 body {
-	background-color: var(--theme-bg);
-	color: var(--theme-text);
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
 }
 
 h1,
@@ -125,98 +125,98 @@ h2,
 h3,
 h4,
 h5 {
-	color: var(--theme-heading);
+  color: var(--theme-heading);
 }
 
 a,
 a:link,
 a:visited {
-	color: inherit;
-	background-color: transparent;
-	text-shadow: none;
-	background-image: none;
-	text-decoration: underline;
-	text-underline-offset: 0.15em;
+  color: inherit;
+  background-color: transparent;
+  text-shadow: none;
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 code {
-	background-color: var(--theme-code-bg);
-	color: var(--theme-code-text);
-	border-color: var(--theme-code-border);
+  background-color: var(--theme-code-bg);
+  color: var(--theme-code-text);
+  border-color: var(--theme-code-border);
 }
 
 pre {
-	background-color: var(--theme-pre-bg);
-	border-color: var(--theme-pre-border);
+  background-color: var(--theme-pre-bg);
+  border-color: var(--theme-pre-border);
 }
 
 pre > code {
-	color: var(--theme-code-text);
+  color: var(--theme-code-text);
 }
 
 .line-numbers-rows {
-	border-right-color: var(--theme-line-numbers-border);
-	color: var(--theme-line-numbers-text);
+  border-right-color: var(--theme-line-numbers-border);
+  color: var(--theme-line-numbers-text);
 }
 
 .copy-button {
-	background-color: var(--theme-copy-btn-bg);
-	color: var(--theme-copy-btn-text);
-	border-color: var(--theme-copy-btn-border);
+  background-color: var(--theme-copy-btn-bg);
+  color: var(--theme-copy-btn-text);
+  border-color: var(--theme-copy-btn-border);
 }
 
 .copy-button:hover {
-	background-color: var(--theme-copy-btn-hover-bg);
-	color: var(--theme-copy-btn-hover-text);
+  background-color: var(--theme-copy-btn-hover-bg);
+  color: var(--theme-copy-btn-hover-text);
 }
 
 .copy-button.copied {
-	background-color: var(--theme-copy-btn-copied-bg);
-	color: var(--theme-copy-btn-copied-text);
-	border-color: var(--theme-copy-btn-copied-border);
+  background-color: var(--theme-copy-btn-copied-bg);
+  color: var(--theme-copy-btn-copied-text);
+  border-color: var(--theme-copy-btn-copied-border);
 }
 
 div[style*="border-inline-start"] .footnote-ref,
 div[style*="border-inline-start"] .marginnote,
 div[style*="border-inline-start"] .footnote-ref a {
-	color: var(--theme-heading);
+  color: var(--theme-heading);
 }
 
 table th,
 table td {
-	border-color: var(--theme-table-border);
+  border-color: var(--theme-table-border);
 }
 
 table th,
 table thead td {
-	background-color: var(--theme-table-header-bg);
+  background-color: var(--theme-table-header-bg);
 }
 
 table tbody tr:nth-child(even) {
-	background-color: var(--theme-table-row-even);
+  background-color: var(--theme-table-row-even);
 }
 
 table tbody tr:hover {
-	background-color: var(--theme-table-row-hover);
+  background-color: var(--theme-table-row-hover);
 }
 
 .math-inline > svg,
 .math-block > svg {
-	filter: var(--theme-math-filter);
+  filter: var(--theme-math-filter);
 }
 
 /* Text colors set in Typst, e.g. #text(fill: red)[...] */
 .typst-color {
-	color: var(--typst-color);
+  color: var(--typst-color);
 }
 
 /* Keep hue and chroma, raise OKLCH lightness to the theme minimum */
 @supports (color: oklch(from red l c h)) {
-	.typst-color {
-		color: oklch(
-			from var(--typst-color) max(l, var(--theme-text-color-min-lightness)) c h
-		);
-	}
+  .typst-color {
+    color: oklch(
+      from var(--typst-color) max(l, var(--theme-text-color-min-lightness)) c h
+    );
+  }
 }
 
 /*******************************************************************************
@@ -224,59 +224,59 @@ BACK TO TOP BUTTON
 *******************************************************************************/
 
 .page-jump-btn {
-	position: fixed;
-	right: 1.5rem;
-	bottom: 1.5rem;
-	z-index: 1000;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 2.75rem;
-	height: 2.75rem;
-	padding: 0;
-	color: var(--theme-back-to-top);
-	background: transparent;
-	border: none;
-	border-radius: 0.5rem;
-	cursor: pointer;
-	opacity: 0;
-	visibility: hidden;
-	transform: translateY(0.35rem);
-	transition:
-		color 0.15s ease,
-		opacity 0.15s ease,
-		transform 0.15s ease,
-		visibility 0.15s ease;
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--theme-back-to-top);
+  background: transparent;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.35rem);
+  transition:
+    color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
 }
 
 .page-jump-btn.is-visible {
-	display: flex;
-	opacity: 1;
-	visibility: visible;
-	transform: translateY(0);
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 
 .page-jump-btn:hover {
-	color: var(--theme-back-to-top-hover);
+  color: var(--theme-back-to-top-hover);
 }
 
 .page-jump-btn:focus-visible {
-	outline: 2px solid var(--highlight-strong, rgba(128, 128, 128, 0.4));
-	outline-offset: 2px;
+  outline: 2px solid var(--highlight-strong, rgba(128, 128, 128, 0.4));
+  outline-offset: 2px;
 }
 
 .page-jump-btn svg {
-	width: 2.1rem;
-	height: 2.1rem;
+  width: 2.1rem;
+  height: 2.1rem;
 }
 
 @media (max-width: 760px) {
-	.page-jump-btn {
-		right: 1rem;
-		bottom: 1rem;
-		width: 2.5rem;
-		height: 2.5rem;
-	}
+  .page-jump-btn {
+    right: 1rem;
+    bottom: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 }
 
 /*******************************************************************************
@@ -284,10 +284,10 @@ THEME TOGGLE ICON
 *******************************************************************************/
 
 .theme-toggle-btn {
-	--nav-icon: url("/assets/icons/moon.svg");
+  --nav-icon: url("/assets/icons/moon.svg");
 }
 
 html[data-theme="dark"] .theme-toggle-btn,
 html:not([data-theme]) .theme-toggle-btn {
-	--nav-icon: url("/assets/icons/sun.svg");
+  --nav-icon: url("/assets/icons/sun.svg");
 }
