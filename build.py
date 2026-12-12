@@ -69,6 +69,7 @@ CONFIG_FILE = Path("config.typ")  # 全局配置文件
 TAG_CACHE_DIR = Path("target/tufted-tags")
 BUILD_CACHE_DIR = Path("target/tufted-build")  # 依赖记录与产物清单
 MATHML_MIN_TYPST_VERSION = (0, 15, 0)
+PREVIEW_HOST = "127.0.0.1"  # 预览服务器只在本机可访问
 
 
 @dataclass
@@ -1041,7 +1042,15 @@ def preview(port: int = 8000, open_browser_flag: bool = True) -> bool:
     # 首先尝试 uvx livereload
     try:
         result = subprocess.run(
-            ["uvx", "livereload", str(SITE_DIR), "-p", str(port)],
+            [
+                "uvx",
+                "livereload",
+                str(SITE_DIR),
+                "--host",
+                PREVIEW_HOST,
+                "-p",
+                str(port),
+            ],
             check=False,
         )
         if result.returncode in (0, -signal.SIGINT, 128 + signal.SIGINT):
@@ -1062,6 +1071,8 @@ def preview(port: int = 8000, open_browser_flag: bool = True) -> bool:
                 "-m",
                 "http.server",
                 str(port),
+                "--bind",
+                PREVIEW_HOST,
                 "--directory",
                 str(SITE_DIR),
             ],
