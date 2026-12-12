@@ -3,6 +3,7 @@
  */
 document.addEventListener("DOMContentLoaded", () => {
   const codeBlocks = document.querySelectorAll("pre > code");
+  const RESET_DELAY = 2000;
 
   codeBlocks.forEach((codeBlock) => {
     const pre = codeBlock.parentElement;
@@ -44,7 +45,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // Create the copy button
     const copyButton = document.createElement("button");
     copyButton.className = "copy-button";
+    copyButton.type = "button";
     copyButton.textContent = "Copy";
+    let resetTimer;
+
+    // Show feedback briefly, then restore the label. Clicking again restarts
+    // the timer instead of remembering the feedback text as the label.
+    const showFeedback = (text, className) => {
+      clearTimeout(resetTimer);
+      copyButton.textContent = text;
+      copyButton.classList.toggle("copied", className === "copied");
+      resetTimer = setTimeout(() => {
+        copyButton.textContent = "Copy";
+        copyButton.classList.remove("copied");
+      }, RESET_DELAY);
+    };
 
     // Add click event listener
     copyButton.addEventListener("click", () => {
@@ -63,19 +78,11 @@ document.addEventListener("DOMContentLoaded", () => {
       navigator.clipboard
         .writeText(codeText)
         .then(() => {
-          // Success feedback
-          const originalText = copyButton.textContent;
-          copyButton.textContent = "Copied!";
-          copyButton.classList.add("copied");
-
-          setTimeout(() => {
-            copyButton.textContent = originalText;
-            copyButton.classList.remove("copied");
-          }, 2000);
+          showFeedback("Copied!", "copied");
         })
         .catch((err) => {
           console.error("Failed to copy text: ", err);
-          copyButton.textContent = "Error";
+          showFeedback("Error");
         });
     });
 
