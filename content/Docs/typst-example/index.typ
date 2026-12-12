@@ -9,6 +9,7 @@
   title: "Typst 功能速览与样例",
   description: "Typst 功能速览与样例文档，展示了 Typst 的功能以及在当前网页模板下的效果。",
   margin-citations: true,
+  fonts: ("LXGW WenKai": "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css"),
 )
 
 = Typst 功能速览与样例
@@ -65,10 +66,10 @@
 #text(size: 1.5em)[$E = m c^2$]
 ```
 
-网站的视觉外观由 CSS 控制，目前不能在 Typst 中直接改变文字的 #text(font: "Liu Jian Mao Cao")[字体]。如需修改，请在 `assets/custom.css` 文件中添加自定义 CSS 样式。
+可以使用 `#text(font: ...)` 改变字体，例如 #text(font: "LXGW WenKai")[霞鹜文楷]。网页字体需要通过 `fonts` 参数加载，本页面在 `template.with()` 中设置了霞鹜文楷的 CDN 样式表，详见 #link("../website-config/")[网站配置]。如果字体无法加载，文字会回退到网站的默认字体。
 
 ```typ
-目前不能在 Typst 中直接改变文字的 #text(font: "Liu Jian Mao Cao")[字体]。
+#text(font: "LXGW WenKai")[霞鹜文楷]
 ```
 
 

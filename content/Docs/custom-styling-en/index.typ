@@ -7,7 +7,7 @@
 
 = Custom Styling / Scripts
 
-The website's visual appearance is controlled by CSS, which means many styles cannot be directly modified in Typst, such as font family.
+The website's visual appearance is controlled by CSS. Text color, size, and font can be set directly in Typst, but other styles, such as link colors, line spacing, and page layout, cannot be modified in Typst directly.
 
 To change styles, you need to edit the CSS files directly.
 
@@ -38,6 +38,14 @@ To customize the website style, just edit `assets/custom.css`. For example, to c
 ```css
 a {
   color: #ff0000;
+}
+```
+
+The site's body font is defined by the `--font-body` variable, which defaults to Tufte's et-book font stack. Fonts set with `#text(font: ...)` also fall back to it when they cannot be loaded. To change the body font of the whole site, override this variable; for web fonts, load them with the `fonts` parameter:
+
+```css
+:root {
+  --font-body: "LXGW WenKai", et-book, serif;
 }
 ```
 

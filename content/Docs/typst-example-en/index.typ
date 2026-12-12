@@ -10,6 +10,7 @@
   description: "A Typst example document that showcases Typst features and how they render in this web template.",
   lang: "en",
   margin-citations: true,
+  fonts: ("LXGW WenKai": "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css"),
 )
 
 = Typst Example
@@ -66,10 +67,10 @@ Use `#text(size: ...)` to change the text size, e.g. #text(size: 0.8em)[small] o
 #text(size: 1.5em)[$E = m c^2$]
 ```
 
-The site's visual appearance is controlled by CSS, so you currently cannot directly change the text #text(font: "Liu Jian Mao Cao")[font] in Typst. If you want to customize it, add your own CSS rules in `assets/custom.css`.
+Use `#text(font: ...)` to change the font, e.g. #text(font: "LXGW WenKai")[LXGW WenKai]. Web fonts are loaded through the `fonts` parameter; this page sets the LXGW WenKai CDN stylesheet in `template.with()`. See #link("../website-config-en/")[Website Configuration] for details. If the font cannot be loaded, the text falls back to the site's default font.
 
 ```typ
-You currently cannot directly change the text #text(font: "Liu Jian Mao Cao")[font] in Typst.
+#text(font: "LXGW WenKai")[LXGW WenKai]
 ```
 
 

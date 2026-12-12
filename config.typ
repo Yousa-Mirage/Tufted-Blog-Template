@@ -14,7 +14,7 @@
     "/Blog/": "Blog",
     "/CV/": "CV",
   ),
-  
+
   /// 网站的站点标题。会显示在浏览器标签页以及 SEO/社交分享卡片中。
   website-title: "Tufted Blog Template",
   /// 浏览器标签页图标地址，必须以 .ico 结尾。必须使用以 / 开头的网站路径。
@@ -30,7 +30,9 @@
   /// 订阅源配置 (字符串数组)，指定包含在 RSS 订阅源中的内容目录列表。（可选）
   /// 例如，`("/Blog/",)` 会将 `Blog` 目录下的所有文章包含在订阅源中。
   feed-dir: ("/Blog/",),
-  
+  /// 网页字体 (字典)，键为字体名，值为字体文件或字体样式表的地址。（可选）
+  fonts: ("LXGW WenKai": "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css"),
+
   /// 自定义页眉元素列表 (content 数组)。显示在页面顶部。
   header-elements: (
     [你好 Ciallo～(∠・ω< )⌒☆],

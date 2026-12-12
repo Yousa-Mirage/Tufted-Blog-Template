@@ -5,11 +5,29 @@
 
 /// Typst's default text size, which CSS renders as the surrounding text size.
 #let base-size = 11pt
+/// Typst's default font, which CSS renders as the site font.
+#let base-font = "libertinus serif"
+/// CSS generic font families, emitted without quotes.
+#let generic-families = (
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "ui-rounded",
+  "math",
+  "emoji",
+)
 /// Typst renders raw text at 0.8em of the surrounding text by default.
 #let raw-scale = 0.8
 
 /// Carry Typst text styles into HTML output: colors such as
-/// `#text(fill: red)[...]` and sizes such as `#text(size: 1.5em)[...]`.
+/// `#text(fill: red)[...]`, sizes such as `#text(size: 1.5em)[...]`, and fonts
+/// such as `#text(font: "LXGW WenKai")[...]`.
 ///
 /// Each styled text run becomes a span. Colors are carried as a CSS variable on
 /// a `typst-color` span, so the stylesheet can adapt them to the light and dark
@@ -21,10 +39,14 @@
 /// e.g. `14pt` becomes `1.273em`. Typst's built-in heading scale is dropped,
 /// because CSS already sizes HTML headings.
 ///
+/// Fonts are carried as a CSS variable on a `typst-font` span. The stylesheet
+/// appends the site font stack, so a font the browser cannot find falls back to
+/// the site font. Web fonts are loaded through the `fonts` template parameter.
+///
 /// An equation is styled as a whole, because a span inside MathML token
 /// elements is invalid; text inside the equation is therefore skipped via a
-/// private font feature marker. Raw text keeps its syntax highlighting and
-/// theme colors. Inline raw text scales with its surroundings, while code blocks
+/// private font feature marker. Raw text keeps its syntax highlighting, theme
+/// colors, and code font. Inline raw text scales with its surroundings, while code blocks
 /// keep their CSS size so line numbers stay aligned. Other targets keep Typst's
 /// native rendering.
 ///
@@ -44,16 +66,35 @@
     // Raw text is already 0.8em in Typst, while CSS sizes the code element.
     let scale = text.size / if in-raw { base-size * raw-scale } else { base-size }
 
+    // `text.font` is a family name or an array of names and covers dictionaries.
+    let families = (if type(text.font) == array { text.font } else { (text.font,) }).map(font => {
+      if type(font) == dictionary { font.name } else { font }
+    })
+    let custom-font = not in-raw and families != (base-font,)
+
+    let classes = ()
     let styles = ()
-    if colored { styles.push("--typst-color: " + fill.to-hex()) }
+    if colored {
+      classes.push("typst-color")
+      styles.push("--typst-color: " + fill.to-hex())
+    }
     if raw != 2 and calc.abs(scale - 1) > 0.001 {
       styles.push("font-size: " + str(calc.round(scale, digits: 3)) + "em")
+    }
+    if custom-font {
+      classes.push("typst-font")
+      let names = families.map(name => if name in generic-families {
+        name
+      } else {
+        "\"" + name.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+      })
+      styles.push("--typst-font: " + names.join(", "))
     }
 
     if styles.len() == 0 {
       it
     } else {
-      html.span(..if colored { (class: "typst-color") }, style: styles.join("; "), it)
+      html.span(..if classes.len() > 0 { (class: classes.join(" ")) }, style: styles.join("; "), it)
     }
   }
 

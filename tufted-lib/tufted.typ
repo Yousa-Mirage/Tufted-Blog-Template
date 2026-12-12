@@ -34,6 +34,9 @@
 ///   RSS discovery metadata.
 /// - `header-elements`: Custom content shown above the navigation.
 /// - `footer-elements`: Custom content shown in the site footer.
+/// - `fonts`: Dictionary mapping font family names to web font URLs. Font files
+///   (`.woff2`, `.woff`, `.ttf`, `.otf`) get an `@font-face` rule; other URLs,
+///   such as Google Fonts or CDN stylesheets, are loaded as stylesheets.
 /// - `css`: Additional stylesheet URLs appended after the bundled styles.
 /// - `js-scripts`: Additional script URLs, loaded after the bundled scripts.
 /// - `margin-citations`: Enable bibliography entries as margin notes.
@@ -67,6 +70,9 @@
   // Custom header and footer
   header-elements: (),
   footer-elements: (),
+
+  // Web fonts for `text(font: ...)`
+  fonts: (:),
 
   // Custom CSS and JS Scripts
   css: ("/assets/custom.css",),
@@ -138,6 +144,40 @@
         )
         for (css-link) in (base-css + css).dedup() {
           html.link(rel: "stylesheet", href: css-link)
+        }
+
+        // Load web fonts: font files get @font-face rules, other URLs are stylesheets
+        assert(type(fonts) == dictionary, message: "fonts must map font family names to URLs")
+        let font-formats = (woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype")
+        let font-faces = ()
+        let font-css = ()
+        for (family, src) in fonts {
+          assert(type(src) == str, message: "fonts must map font family names to URLs")
+          assert(
+            not family.contains("\"") and not src.contains("\""),
+            message: "Font family names and URLs must not contain double quotes",
+          )
+
+          let extension = lower(src.split("?").first().split("#").first().split(".").last())
+          if extension in font-formats {
+            font-faces.push(
+              "@font-face { font-family: \""
+                + family
+                + "\"; src: url(\""
+                + src
+                + "\") format(\""
+                + font-formats.at(extension)
+                + "\"); font-display: swap; }",
+            )
+          } else {
+            font-css.push(src)
+          }
+        }
+        for (css-link) in font-css.dedup() {
+          html.link(rel: "stylesheet", href: css-link)
+        }
+        if font-faces.len() > 0 {
+          html.style(font-faces.join("\n"))
         }
 
         // load JS scripts

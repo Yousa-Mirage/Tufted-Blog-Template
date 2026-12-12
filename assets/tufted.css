@@ -6,6 +6,8 @@ CSS VARIABLES
 	--highlight-weak: rgba(128, 128, 128, 0.2);
 	--highlight-strong: rgba(128, 128, 128, 0.4);
 	--radius-sm: 0.2rem;
+	/* Body font stack (from Tufte CSS), also the fallback for fonts set in Typst */
+	--font-body: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
 }
 
 /*******************************************************************************
@@ -21,6 +23,7 @@ html {
 body {
 	margin: 0 auto;
 	min-height: 100%;
+	font-family: var(--font-body);
 	display: flex;
 	flex-direction: column;
 }
@@ -305,6 +308,11 @@ h5 {
 /* English/numeric text in headings */
 .heading-en {
 	font-style: italic;
+}
+
+/* Fonts set in Typst, e.g. #text(font: "LXGW WenKai")[...]; missing fonts fall back to the site font */
+.typst-font {
+	font-family: var(--typst-font), var(--font-body);
 }
 
 /*******************************************************************************

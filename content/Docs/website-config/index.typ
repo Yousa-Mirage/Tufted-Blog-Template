@@ -158,6 +158,28 @@ SEO (Search Engine Optimization，搜索引擎优化) 参数用于优化网站�
 )
 ```
 
+=== 网页字体
+
+在页面中可以直接使用 `#text(font: "字体名")[...]` 设置字体。访客的设备上不一定装有该字体，因此需要通过 `fonts` 参数告诉网站从哪里加载。`fonts` 是一个字典，键是字体名（需与 `text(font: ...)` 中的名称一致，不区分大小写），值是字体地址：
+
+- 字体文件（`.woff2`、`.woff`、`.ttf`、`.otf`）：模板会为其生成 `@font-face` 规则。可以把字体文件放在 `assets/fonts/` 中，并使用以 `/` 开头的路径。
+- 其他地址会作为样式表加载，例如 Google Fonts 或 CDN 提供的字体样式表。
+
+```typst
+#let template = tufted.tufted-web.with(
+  fonts: (
+    // 自托管的字体文件
+    "Inter": "/assets/fonts/Inter-Regular.woff2",
+    // CDN 提供的字体样式表
+    "LXGW WenKai": "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css",
+  ),
+)
+```
+
+中文字体文件通常体积较大，建议使用按字符范围切片的字体样式表（如 Google Fonts 或 `lxgw-wenkai-webfont` 等 CDN 包），浏览器只会下载页面实际用到的部分。如果字体加载失败，文字会回退到网站的默认字体。
+
+浏览器只在页面用到某个字体时才下载字体文件，但字体样式表会在每个页面加载。如果只有个别页面使用某个字体，可以只在该页面的 `template.with(fonts: ...)` 中设置。注意页面中的 `fonts` 会整体替换全局设置。
+
 === 自定义样式和脚本
 
 见 #link("../custom-styling/")[自定义样式与脚本]。

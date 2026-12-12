@@ -159,6 +159,28 @@ The `margin-citations` parameter defaults to `false`. When set to `true`, the fu
 )
 ```
 
+=== Web Fonts
+
+Use `#text(font: "Font Name")[...]` to set the font directly in a page. Visitors may not have that font installed, so use the `fonts` parameter to tell the site where to load it from. `fonts` is a dictionary whose keys are font family names (matching the names used in `text(font: ...)`, case-insensitive) and whose values are font URLs:
+
+- Font files (`.woff2`, `.woff`, `.ttf`, `.otf`): the template generates an `@font-face` rule for them. You can put font files in `assets/fonts/` and use paths starting with `/`.
+- Other URLs are loaded as stylesheets, such as font stylesheets from Google Fonts or a CDN.
+
+```typst
+#let template = tufted.tufted-web.with(
+  fonts: (
+    // Self-hosted font file
+    "Inter": "/assets/fonts/Inter-Regular.woff2",
+    // Font stylesheet from a CDN
+    "LXGW WenKai": "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css",
+  ),
+)
+```
+
+CJK font files are often several megabytes or more. Prefer font stylesheets that split the font by character ranges (such as Google Fonts or CDN packages like `lxgw-wenkai-webfont`), so browsers only download the parts a page actually uses. If a font fails to load, the text falls back to the site's default font.
+
+Browsers only download a font file when a page uses that font, but font stylesheets are loaded on every page. If only a few pages use a font, set it in those pages' `template.with(fonts: ...)` instead. Note that a page's `fonts` replaces the global setting entirely.
+
 === Custom Styles and Scripts
 
 See #link("../custom-styling-en/")[Custom Styling & Scripts].
