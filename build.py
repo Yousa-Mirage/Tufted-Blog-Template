@@ -1614,8 +1614,8 @@ def generate_rss(site_url: str) -> bool:
         return True
     except ValueError as e:
         print("❌ 错误: RSS 订阅源生成失败")
-        print(f"   原因: feedgen 库报错 - {e}")
-        print("   解决: 请检查 config.typ 中的必需配置字段（title 和 description）")
+        print(f"   原因: {e}")
+        print("   解决: 请检查文章的 date 设置，以及 config.typ 中的网站标题和描述")
         return False
     except OSError as e:
         print("❌ 错误: 生成 RSS 订阅源时出错")

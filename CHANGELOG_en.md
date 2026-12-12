@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: RSS generation errors now show the actual cause instead of mentioning the removed feedgen library
 - Fix: Sitemap `lastmod` now uses the page `date`, and pages without a date no longer report the build time
 - Fix: The `css` and `js-scripts` parameters also accept a single path string; fixed documentation examples whose single-element arrays lacked a trailing comma and were actually strings
 - Fix: Table of contents entries no longer include footnote numbers and margin notes from headings, and the highlight moves back to the previous section when scrolling up
