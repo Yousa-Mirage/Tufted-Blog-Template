@@ -1,3 +1,29 @@
+/// Convert a string or content value to plain text for HTML attributes.
+///
+/// Markup such as emphasis, links, and inline code is reduced to its text,
+/// and math keeps its symbols. Other values are returned unchanged.
+///
+/// - `it`: String, content, or any other value.
+///
+/// Returns the plain text, or the original value when it is not content.
+#let plain-text(it) = {
+  if type(it) != content {
+    it
+  } else if it.has("text") {
+    plain-text(it.text)
+  } else if it.has("children") {
+    it.children.map(plain-text).join(default: "").replace(regex("\\s+"), " ")
+  } else if it.func() in ([ ].func(), linebreak, parbreak) {
+    " "
+  } else if it.func() == smartquote {
+    if it.at("double", default: true) { "\"" } else { "'" }
+  } else if it.has("body") {
+    plain-text(it.body)
+  } else {
+    it.fields().values().filter(v => type(v) == content).map(plain-text).join(default: "")
+  }
+}
+
 /// Emit SEO, Open Graph, and Twitter Card metadata tags.
 ///
 /// Relative image paths are made absolute when a site URL is provided. The page
@@ -105,6 +131,12 @@
   html.meta(name: "viewport", content: "width=device-width, initial-scale=1")
   html.meta(name: "generator", content: "Typst")
 
+  // Titles may be content (e.g. `[Rich *title*]`), but HTML attributes need text
+  let title = plain-text(title)
+  let author = plain-text(author)
+  let description = plain-text(description)
+  let website-title = plain-text(website-title)
+
   // Page title and favicon
   let page-title = if title != "" {
     title
@@ -125,7 +157,7 @@
 
   // RSS feed link
   if feed-dir != none and feed-dir.len() > 0 {
-    let rss-title = if website-title != "" { website-title } else { title }
+    let rss-title = if website-title != "" { website-title } else { page-title }
     html.link(
       rel: "alternate",
       type: "application/rss+xml",
@@ -150,7 +182,7 @@
 
   // SEO tags (Open Graph, Twitter Card, etc.)
   seo-tags(
-    title: title,
+    title: page-title,
     author: author,
     description: description,
     site-url: website-url,
