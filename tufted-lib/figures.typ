@@ -17,12 +17,20 @@
     it
   }
 
-  // Redefine figure caption to use marginnote
-  show figure.caption: it => html.span(
-    class: "marginnote sidenote-caption",
-    role: "note",
-    it.supplement + sym.space.nobreak + it.counter.display() + it.separator + it.body,
-  )
+  // Redefine figure caption to use marginnote. Like Typst's native caption, the
+  // supplement and number are omitted when the figure has no numbering.
+  show figure.caption: it => if target() == "html" {
+    html.span(class: "marginnote sidenote-caption", role: "note", {
+      if it.numbering != none {
+        if it.supplement not in (none, []) { it.supplement + sym.space.nobreak }
+        it.counter.display(it.numbering)
+        it.separator
+      }
+      it.body
+    })
+  } else {
+    it
+  }
 
   // Add lazy-loading related attributes to raster images in HTML output.
   show image: it => context {
@@ -64,6 +72,8 @@
       it.caption
       it.body
     })
+  } else {
+    it
   }
 
   content
