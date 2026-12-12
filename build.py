@@ -274,6 +274,15 @@ def find_typ_files() -> list[Path]:
     return typ_files
 
 
+# 操作系统自动生成的文件：不作为网站资源发布，也不触发自动构建
+IGNORED_FILE_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+
+
+def is_ignored_file(path: Path) -> bool:
+    """判断是否为系统自动生成的文件（含 macOS 的 `._*` 附属文件）。"""
+    return path.name in IGNORED_FILE_NAMES or path.name.startswith("._")
+
+
 def find_content_assets() -> list[Path]:
     """
     查找 content/ 目录下需要原样复制的非 .typ 文件（如图片），
@@ -287,6 +296,7 @@ def find_content_assets() -> list[Path]:
         for item in CONTENT_DIR.rglob("*")
         if item.is_file()
         and item.suffix != ".typ"
+        and not is_ignored_file(item)
         and not any(
             part.startswith("_") for part in item.relative_to(CONTENT_DIR).parts
         )
@@ -908,7 +918,7 @@ def copy_assets(force: bool = False) -> bool:
     try:
         expected = set()
         for item in ASSETS_DIR.rglob("*"):
-            if not item.is_file():
+            if not item.is_file() or is_ignored_file(item):
                 continue
             target = target_dir / item.relative_to(ASSETS_DIR)
             expected.add(target)
@@ -1808,7 +1818,7 @@ def watch_snapshot() -> dict[Path, tuple[int, int]]:
         except FileNotFoundError:
             # An editor may replace a file between listing and statting it.
             continue
-        if S_ISREG(info.st_mode):
+        if S_ISREG(info.st_mode) and not is_ignored_file(path):
             snapshot[path] = (info.st_mtime_ns, info.st_size)
     return snapshot
 
