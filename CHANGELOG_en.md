@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: The `css` and `js-scripts` parameters also accept a single path string; fixed documentation examples whose single-element arrays lacked a trailing comma and were actually strings
 - Fix: Table of contents entries no longer include footnote numbers and margin notes from headings, and the highlight moves back to the previous section when scrolling up
 - Fix: Math, code, footnote numbers, and margin notes in headings no longer get the Latin heading style, and HTML elements are no longer inserted into MathML
 - Fix: The code copy, back-to-top, and theme toggle buttons and the formula copy hint now follow the page language, and language codes such as `zh-CN` also get the Chinese RSS label

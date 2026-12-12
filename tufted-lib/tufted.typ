@@ -37,8 +37,8 @@
 /// - `fonts`: Dictionary mapping font family names to web font URLs. Font files
 ///   (`.woff2`, `.woff`, `.ttf`, `.otf`) get an `@font-face` rule; other URLs,
 ///   such as Google Fonts or CDN stylesheets, are loaded as stylesheets.
-/// - `css`: Additional stylesheet URLs appended after the bundled styles.
-/// - `js-scripts`: Additional script URLs, loaded with `defer` after the bundled scripts.
+/// - `css`: Additional stylesheet URL or URLs appended after the bundled styles.
+/// - `js-scripts`: Additional script URL or URLs, loaded with `defer` after the bundled scripts.
 /// - `margin-citations`: Enable bibliography entries as margin notes.
 /// - `content`: Main page content.
 ///
@@ -142,7 +142,8 @@
           "/assets/tufted.css",
           "/assets/theme.css",
         )
-        for (css-link) in (base-css + css).dedup() {
+        let as-array(paths) = if type(paths) == str { (paths,) } else { paths }
+        for (css-link) in (base-css + as-array(css)).dedup() {
           html.link(rel: "stylesheet", href: css-link)
         }
 
@@ -191,7 +192,7 @@
           "/assets/scripts/back-to-top.js",
           "/assets/scripts/math-copy.js",
         )
-        for (js-src) in (base-js + js-scripts).dedup().filter(src => src != theme-js) {
+        for (js-src) in (base-js + as-array(js-scripts)).dedup().filter(src => src != theme-js) {
           html.script(src: js-src, defer: true)
         }
         // Must run before sidenote-layout.js so the new notes get laid out

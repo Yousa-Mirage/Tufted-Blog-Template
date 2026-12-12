@@ -27,10 +27,12 @@
 ```typst
 #let template = tufted.tufted-web.with(
   // ...
-  css: ("/assets/custom.css"),
+  css: ("/assets/custom.css",),
   // ...
 )
 ```
+
+注意 Typst 中只有一个元素的数组需要末尾逗号，即 `("/assets/custom.css",)`；只有一个样式表时也可以直接写字符串 `"/assets/custom.css"`。`js-scripts` 参数同理。
 
 要自定义网站的样式，只需修改 `assets/custom.css`。例如，要更改链接颜色：
 
@@ -75,7 +77,7 @@ html:not([data-theme]) {
 // config.typ
 #let template = tufted.tufted-web.with(
   // ...
-  js-scripts: ("/assets/custom.js"),
+  js-scripts: ("/assets/custom.js",),
   // ...
 )
 ```
@@ -89,6 +91,6 @@ html:not([data-theme]) {
 #show: template.with(
   title: "自定义样式",
   description: "自定义样式文档",
-  js-scripts: ("/assets/page-specific.js"),
+  js-scripts: ("/assets/page-specific.js",),
 )
 ```

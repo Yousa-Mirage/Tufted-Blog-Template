@@ -28,10 +28,12 @@ The `tufted` template accepts a `css` array parameter to specify custom styleshe
 ```typst
 #let template = tufted.tufted-web.with(
   // ...
-  css: ("/assets/custom.css"),
+  css: ("/assets/custom.css",),
   // ...
 )
 ```
+
+Note that a single-element array in Typst needs a trailing comma: `("/assets/custom.css",)`. For a single stylesheet you can also pass the string `"/assets/custom.css"` directly. The same applies to `js-scripts`.
 
 To customize the website style, just edit `assets/custom.css`. For example, to change link color:
 
@@ -76,7 +78,7 @@ If you want to add your own JavaScript file, you can use the `js-scripts` parame
 // config.typ
 #let template = tufted.tufted-web.with(
   // ...
-  js-scripts: ("/assets/custom.js"),
+  js-scripts: ("/assets/custom.js",),
   // ...
 )
 ```
@@ -90,6 +92,6 @@ If you need to add a JavaScript file only for a specific page, you can set `js-s
 #show: template.with(
   title: "Custom Styling",
   description: "Custom styling documentation",
-  js-scripts: ("/assets/page-specific.js"),
+  js-scripts: ("/assets/page-specific.js",),
 )
 ```
