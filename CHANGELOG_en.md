@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: The "Copy MathML" hint on numbered equations now appears on the left instead of covering the equation number
 - Fix: The code copy button falls back to another copy method on non-HTTPS pages where the Clipboard API is unavailable
 - Fix: System files such as `.DS_Store` and `Thumbs.db` are no longer copied to the site or trigger automatic rebuilds
 - Fix: `build.py assets` now also copies images and other resource files from `content/`

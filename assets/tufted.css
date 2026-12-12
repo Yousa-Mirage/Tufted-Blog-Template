@@ -192,6 +192,13 @@ figure > .math-block {
   transform: translateY(-0.2em);
 }
 
+/* Numbered equations show the number on the right; show the hint on the left.
+   The block clips overflow, so the hint has to stay inside it. */
+.math-block.is-numbered.is-copyable::after {
+  right: auto;
+  left: 0.35em;
+}
+
 .math-inline.is-copyable:hover::after,
 .math-inline.is-copyable:focus-visible::after {
   opacity: 1;
