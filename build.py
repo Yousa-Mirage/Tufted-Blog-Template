@@ -1763,7 +1763,10 @@ def build(force: bool = False) -> bool:
         results.append(generate_robots_txt(site_url))
         results.append(generate_rss(site_url))
     else:
-        (SITE_DIR / "feed.xml").unlink(missing_ok=True)
+        # 未配置 website-url 时删除之前生成的文件，但保留 content/ 中同名的手动文件
+        for name in ("feed.xml", "sitemap.xml", "robots.txt"):
+            if not (CONTENT_DIR / name).is_file():
+                (SITE_DIR / name).unlink(missing_ok=True)
 
     print("-" * 60)
     if all(results):

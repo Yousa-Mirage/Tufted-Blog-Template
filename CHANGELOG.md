@@ -15,6 +15,7 @@
 - 功能：新增 `favicon` 参数，支持自定义 ICO 标签页图标，默认仍为 `/assets/favicon.ico`
 - 功能：配置 RSS 后，在导航栏显示 RSS 订阅图标 (#51)
 - 功能：新增 `header-icons` 参数和 `tufted.icon-link()` 函数，支持在导航栏添加自定义 SVG 图标链接
+- 修复：删除 `website-url` 后，同时移除之前生成的 `sitemap.xml` 和 `robots.txt`（保留 `content/` 中手动放置的同名文件）
 - 修复：RSS 生成失败时显示实际的错误原因，不再提及已移除的 feedgen 库
 - 修复：sitemap 的 `lastmod` 改用页面的 `date`，未设置日期的页面不再写入无意义的构建时间
 - 修复：`css` 和 `js-scripts` 参数也接受单个路径字符串；修正文档中缺少末尾逗号、实际为字符串的单元素数组示例
