@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: Math, code, footnote numbers, and margin notes in headings no longer get the Latin heading style, and HTML elements are no longer inserted into MathML
 - Fix: The code copy, back-to-top, and theme toggle buttons and the formula copy hint now follow the page language, and language codes such as `zh-CN` also get the Chinese RSS label
 - Fix: The code copy button no longer stays on "Copied!" after repeated clicks, and recovers after a failed copy
 - Fix: `blog-entry` no longer appends a slash to files such as `CV.pdf` or anchors such as `#intro`, and adds the slash before any anchor or query in other paths

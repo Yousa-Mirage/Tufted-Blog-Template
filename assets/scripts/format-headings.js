@@ -1,12 +1,15 @@
 /**
  * Wraps ASCII runs inside headings so Latin text can use separate heading
- * styling without affecting surrounding CJK content.
+ * styling without affecting surrounding CJK content. Math, code, SVG, footnote
+ * numbers, and margin notes in headings are left untouched: they have their
+ * own styling, and HTML spans are not valid inside MathML or SVG.
  */
 document.addEventListener("DOMContentLoaded", () => {
   // Process all heading levels on the page.
   const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
   const isAscii = (char) => char.charCodeAt(0) <= 0x7f;
   const hasAscii = (text) => Array.from(text).some(isAscii);
+  const SKIPPED_TAGS = new Set(["math", "svg", "code", "kbd", "samp", "pre"]);
 
   headings.forEach((el) => {
     processNode(el);
@@ -59,7 +62,12 @@ document.addEventListener("DOMContentLoaded", () => {
         // Replace the original text node with the mixed text/span fragment.
         node.parentNode.replaceChild(fragment, node);
       }
-    } else if (node.nodeType === 1) {
+    } else if (
+      node.nodeType === 1 &&
+      !SKIPPED_TAGS.has(node.localName) &&
+      !node.classList.contains("marginnote") &&
+      !node.classList.contains("footnote-ref")
+    ) {
       // Node type 1 is an element node, such as an anchor inside a heading.
       Array.from(node.childNodes).forEach(processNode);
     }
