@@ -41,9 +41,11 @@
 
 /// Open external and non-HTML resource links in a new browser tab.
 ///
-/// String destinations beginning with `http`, and resource destinations that
-/// are not HTML pages, receive `target="_blank"` and safe `rel` attributes.
-/// Internal links and non-string destinations keep their original rendering.
+/// String destinations beginning with `http`, and resource destinations whose
+/// last path segment has a file extension other than `.html` (such as
+/// `CV.pdf`), receive `target="_blank"` and safe `rel` attributes. Internal
+/// pages, including relative ones like `../Docs/`, anchors, and non-string
+/// destinations keep their original rendering.
 ///
 /// - `content`: Document content containing links.
 ///
@@ -56,7 +58,10 @@
       let is-external = it.dest.starts-with("http")
 
       // 2. Determine whether it is a "non-web page resource"
-      let is-resource = it.dest.contains(".") and not it.dest.ends-with(".html")
+      let name = it.dest.split("#").first().split("?").first().split("/").last()
+      let is-resource = (
+        name.contains(".") and name != "." and name != ".." and not name.ends-with(".html")
+      )
 
       if is-external or is-resource {
         html.a(
