@@ -11,6 +11,32 @@ document.addEventListener("DOMContentLoaded", () => {
     ? { copy: "复制", copied: "已复制", error: "复制失败" }
     : { copy: "Copy", copied: "Copied!", error: "Error" };
 
+  // The Clipboard API only exists on secure pages (HTTPS or localhost). On
+  // other pages, such as a preview opened by LAN IP, fall back to execCommand.
+  function writeClipboard(text) {
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+      return document.execCommand("copy")
+        ? Promise.resolve()
+        : Promise.reject(new Error("execCommand copy failed"));
+    } catch (error) {
+      return Promise.reject(error);
+    } finally {
+      textarea.remove();
+    }
+  }
+
   codeBlocks.forEach((codeBlock) => {
     const pre = codeBlock.parentElement;
 
@@ -81,8 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Get text content (now with newlines)
       const codeText = clone.textContent;
 
-      navigator.clipboard
-        .writeText(codeText)
+      writeClipboard(codeText)
         .then(() => {
           showFeedback(labels.copied, "copied");
         })

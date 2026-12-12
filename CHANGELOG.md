@@ -15,6 +15,7 @@
 - 功能：新增 `favicon` 参数，支持自定义 ICO 标签页图标，默认仍为 `/assets/favicon.ico`
 - 功能：配置 RSS 后，在导航栏显示 RSS 订阅图标 (#51)
 - 功能：新增 `header-icons` 参数和 `tufted.icon-link()` 函数，支持在导航栏添加自定义 SVG 图标链接
+- 修复：在非 HTTPS 页面中，代码块复制按钮在剪贴板 API 不可用时改用备用方式复制
 - 修复：`.DS_Store`、`Thumbs.db` 等系统文件不再被复制到网站中，也不再触发自动构建
 - 修复：`build.py assets` 也会复制 `content/` 中的图片等资源文件
 - 修复：本地预览服务器只监听 `127.0.0.1`，不再对局域网开放
