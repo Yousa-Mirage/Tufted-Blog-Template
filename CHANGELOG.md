@@ -15,6 +15,7 @@
 - 功能：新增 `favicon` 参数，支持自定义 ICO 标签页图标，默认仍为 `/assets/favicon.ico`
 - 功能：配置 RSS 后，在导航栏显示 RSS 订阅图标 (#51)
 - 功能：新增 `header-icons` 参数和 `tufted.icon-link()` 函数，支持在导航栏添加自定义 SVG 图标链接
+- 修复：使用 `#footnote(<label>)` 重复引用同一脚注时不再编译失败，并链接到已有的旁注
 - 修复：增量构建改用 Typst 记录的实际依赖，修改父目录 `index.typ`、子目录中的图片或其他被读取的文件后会正确重新编译；删除的页面和资源会从 `_site/`、sitemap 和 RSS 中移除
 - 修复：独立页面（如 `content/about.typ`）的 canonical、`og:url` 和 sitemap 网址改为实际的 `/about.html`，非 ASCII 路径的网址会进行百分号编码
 - 修复：`../` 开头的站内相对链接和带 `#` 锚点的 `.html` 链接不再在新标签页打开
