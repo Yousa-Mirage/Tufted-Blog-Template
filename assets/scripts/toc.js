@@ -3,6 +3,16 @@
  */
 (() => {
   const MIN_H3_HEADINGS = 3;
+  // A heading becomes active once its top passes this share of the viewport.
+  const ACTIVE_LINE = 0.3;
+  // Footnote numbers and margin notes inside headings are not part of the title.
+  const NOTE_SELECTOR = ".marginnote, .footnote-ref, .marginnote-toggle";
+
+  function headingText(heading) {
+    const clone = heading.cloneNode(true);
+    clone.querySelectorAll(NOTE_SELECTOR).forEach((note) => note.remove());
+    return clone.textContent.replace(/\s+/g, " ").trim();
+  }
 
   function collectHeadings(section) {
     return Array.from(section.querySelectorAll("h2, h3")).filter(
@@ -53,7 +63,7 @@
 
       item.classList.add(`toc-${heading.tagName.toLowerCase()}`);
       link.href = `#${id}`;
-      link.textContent = heading.textContent.trim();
+      link.textContent = headingText(heading);
       indicator.className = "toc-toggle-line";
       indicator.setAttribute("aria-hidden", "true");
       if (heading.tagName === "H3") {
@@ -149,25 +159,36 @@
       activeId = id;
     }
 
-    setActive(headings[0].id);
+    // The active section is the last heading above the activation line. This
+    // works in both scroll directions: when scrolling up past a heading, the
+    // previous section becomes active again.
+    function update() {
+      const line = window.innerHeight * ACTIVE_LINE;
+      let current = headings[0];
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > line) {
+          break;
+        }
+        current = heading;
+      }
+      setActive(current.id);
+    }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: "0px 0px -70% 0px",
-        threshold: 0,
-      },
-    );
+    // Recompute at most once per frame while scrolling or resizing.
+    let frame = 0;
+    function scheduleUpdate() {
+      if (frame) {
+        return;
+      }
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    }
 
-    headings.forEach((heading) => {
-      observer.observe(heading);
-    });
+    update();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
   }
 
   function init() {
