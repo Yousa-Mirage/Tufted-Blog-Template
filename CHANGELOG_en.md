@@ -2,50 +2,68 @@
 
 [中文版本](CHANGELOG.md)
 
-## Develop
+## v1.5.0
 
-Development updates will be recorded here.
+### Features
 
-- Feature: Added web support for fonts set with `#text(font: ...)` and the `fonts` parameter for loading web font files or font stylesheets, falling back to the site font when a font is missing
-- Feature: Added web support for text sizes set with `#text(size: ...)`, converted to `em` relative to the surrounding text
-- Feature: Added web support for text colors set with `#text(fill: ...)`, with dark colors lightened automatically in dark mode
-- Feature: Added article `tags` and index `tag-index` with automatic tag archives, sidebar navigation, article tag links, and mobile layouts (#53)
-- Feature: Added `build.py watch` to start local preview and rebuild on save. (#56)
-- Feature: Added full-text RSS content (#50)
-- Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
-- Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
-- Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
-- Fix: The "Copy MathML" hint on numbered equations now appears on the left instead of covering the equation number
-- Fix: The code copy button falls back to another copy method on non-HTTPS pages where the Clipboard API is unavailable
-- Fix: System files such as `.DS_Store` and `Thumbs.db` are no longer copied to the site or trigger automatic rebuilds
-- Fix: `build.py assets` now also copies images and other resource files from `content/`
-- Fix: The local preview server now listens on `127.0.0.1` only and is no longer exposed to the local network
-- Fix: Removing `website-url` now also removes the previously generated `sitemap.xml` and `robots.txt`, keeping files of the same name placed in `content/`
-- Fix: RSS generation errors now show the actual cause instead of mentioning the removed feedgen library
-- Fix: Sitemap `lastmod` now uses the page `date`, and pages without a date no longer report the build time
-- Fix: The `css` and `js-scripts` parameters also accept a single path string; fixed documentation examples whose single-element arrays lacked a trailing comma and were actually strings
-- Fix: Table of contents entries no longer include footnote numbers and margin notes from headings, and the highlight moves back to the previous section when scrolling up
-- Fix: Math, code, footnote numbers, and margin notes in headings no longer get the Latin heading style, and HTML elements are no longer inserted into MathML
-- Fix: The code copy, back-to-top, and theme toggle buttons and the formula copy hint now follow the page language, and language codes such as `zh-CN` also get the Chinese RSS label
-- Fix: The code copy button no longer stays on "Copied!" after repeated clicks, and recovers after a failed copy
-- Fix: `blog-entry` no longer appends a slash to files such as `CV.pdf` or anchors such as `#intro`, and adds the slash before any anchor or query in other paths
-- Fix: `mailto:`, `tel:`, and other non-web links no longer open in a new tab, and relative site paths starting with `http` are no longer treated as external links
-- Fix: Builds now show Typst warnings (ignoring the experimental HTML export notice and missing web font warnings), and an error shared by several pages is shown only once
-- Fix: Numbered block equations now show their numbers on the web, matching the numbers used in references
-- Fix: Figure captions now follow the `numbering` and `supplement` settings, and no longer show a number when `numbering: none`
-- Fix: Rich content in page `title`, `author`, and `description` no longer fails to compile and is converted to plain text in metadata; `og:title` falls back to the site title when no title is set
-- Fix: Repeated references with `#footnote(<label>)` no longer fail to compile and link to the existing margin note
-- Fix: Incremental builds now use the dependencies recorded by Typst, so pages rebuild after changes to a parent `index.typ`, images in subdirectories, or any other file they read; deleted pages and assets are removed from `_site/`, the sitemap, and RSS
-- Fix: Canonical links, `og:url`, and sitemap entries for standalone pages such as `content/about.typ` now point to the actual `/about.html`, and non-ASCII paths are percent-encoded
-- Fix: Relative site links starting with `../` and `.html` links with `#` anchors no longer open in a new tab
-- Performance: Static assets are now synced incrementally, copying only new or changed files instead of recreating `_site/assets/` on every build
-- Performance: Bundled and custom scripts, except the theme script, are now loaded with `defer` and no longer block rendering
-- Performance: Pages are now compiled in parallel, cutting full build time for the example site by more than half
-- Style: Improved native `quote` HTML output with left-aligned block quotes without quotation marks by default and a separate right-aligned attribution.
-- Refactor: Organized navigation icons and bundled scripts under `assets/icons/` and `assets/scripts/`, preserving custom script paths
-- Docs: Corrected the inheritance guide: `#show: template.with()` only affects the current page; use `#let template = template.with()` to pass changes to subpages
-- Chore: The deploy workflow now pins Typst 0.15.x and avoids running deployments concurrently
-- Chore: Added VS Code project settings to use Tinymist's HTML target and disable automatic PDF export on save
+- Added web support for fonts set with `#text(font: ...)` and the `fonts` parameter for loading web font files or font stylesheets, falling back to the site font when a font is missing
+- Added web support for text sizes set with `#text(size: ...)`, converted to `em` relative to the surrounding text
+- Added web support for text colors set with `#text(fill: ...)`, with dark colors lightened automatically in dark mode
+- Added article `tags` and index `tag-index` with automatic tag archives, sidebar navigation, article tag links, and mobile layouts (#53)
+- Added `build.py watch` to start local preview and rebuild on save. (#56)
+- Added full-text RSS content (#50)
+- Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
+- Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
+- Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+
+### Fixes
+
+- The "Copy MathML" hint on numbered equations now appears on the left instead of covering the equation number
+- The code copy button falls back to another copy method on non-HTTPS pages where the Clipboard API is unavailable
+- System files such as `.DS_Store` and `Thumbs.db` are no longer copied to the site or trigger automatic rebuilds
+- `build.py assets` now also copies images and other resource files from `content/`
+- The local preview server now listens on `127.0.0.1` only and is no longer exposed to the local network
+- Removing `website-url` now also removes the previously generated `sitemap.xml` and `robots.txt`, keeping files of the same name placed in `content/`
+- RSS generation errors now show the actual cause instead of mentioning the removed feedgen library
+- Sitemap `lastmod` now uses the page `date`, and pages without a date no longer report the build time
+- The `css` and `js-scripts` parameters also accept a single path string; fixed documentation examples whose single-element arrays lacked a trailing comma and were actually strings
+- Table of contents entries no longer include footnote numbers and margin notes from headings, and the highlight moves back to the previous section when scrolling up
+- Math, code, footnote numbers, and margin notes in headings no longer get the Latin heading style, and HTML elements are no longer inserted into MathML
+- The code copy, back-to-top, and theme toggle buttons and the formula copy hint now follow the page language, and language codes such as `zh-CN` also get the Chinese RSS label
+- The code copy button no longer stays on "Copied!" after repeated clicks, and recovers after a failed copy
+- `blog-entry` no longer appends a slash to files such as `CV.pdf` or anchors such as `#intro`, and adds the slash before any anchor or query in other paths
+- `mailto:`, `tel:`, and other non-web links no longer open in a new tab, and relative site paths starting with `http` are no longer treated as external links
+- Builds now show Typst warnings (ignoring the experimental HTML export notice and missing web font warnings), and an error shared by several pages is shown only once
+- Numbered block equations now show their numbers on the web, matching the numbers used in references
+- Figure captions now follow the `numbering` and `supplement` settings, and no longer show a number when `numbering: none`
+- Rich content in page `title`, `author`, and `description` no longer fails to compile and is converted to plain text in metadata; `og:title` falls back to the site title when no title is set
+- Repeated references with `#footnote(<label>)` no longer fail to compile and link to the existing margin note
+- Incremental builds now use the dependencies recorded by Typst, so pages rebuild after changes to a parent `index.typ`, images in subdirectories, or any other file they read; deleted pages and assets are removed from `_site/`, the sitemap, and RSS
+- Canonical links, `og:url`, and sitemap entries for standalone pages such as `content/about.typ` now point to the actual `/about.html`, and non-ASCII paths are percent-encoded
+- Relative site links starting with `../` and `.html` links with `#` anchors no longer open in a new tab
+
+### Performance
+
+- Static assets are now synced incrementally, copying only new or changed files instead of recreating `_site/assets/` on every build
+- Bundled and custom scripts, except the theme script, are now loaded with `defer` and no longer block rendering
+- Pages are now compiled in parallel, cutting full build time for the example site by more than half
+
+### Style
+
+- Improved native `quote` HTML output with left-aligned block quotes without quotation marks by default and a separate right-aligned attribution.
+
+### Refactoring
+
+- Organized navigation icons and bundled scripts under `assets/icons/` and `assets/scripts/`, preserving custom script paths
+
+### Documentation
+
+- Corrected the inheritance guide: `#show: template.with()` only affects the current page; use `#let template = template.with()` to pass changes to subpages
+
+### Chores
+
+- The deploy workflow now pins Typst 0.15.x and avoids running deployments concurrently
+- Added VS Code project settings to use Tinymist's HTML target and disable automatic PDF export on save
 
 ## v1.4.0
 
