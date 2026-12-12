@@ -320,7 +320,29 @@ def get_html_route(output: Path) -> str:
     )
 
 
-def run_typst_command(args: list[str]) -> tuple[bool, str]:
+# HTML 导出时可忽略的警告：每个页面都会出现的实验特性提示，以及字体缺失
+# （网页字体由浏览器按 `fonts` 参数加载，本地是否安装不影响 HTML 输出）
+HTML_IGNORED_WARNINGS = (
+    "warning: html export is under active development",
+    "warning: unknown font family",
+)
+
+# 本次构建中已经显示过的诊断信息（消息与位置），避免同一问题在多个页面中重复显示
+reported_diagnostics: set[str] = set()
+
+
+def split_diagnostics(stderr: str) -> list[str]:
+    """把 typst 的输出拆分为单条诊断信息，每条以 `error:` 或 `warning:` 开头。"""
+    diagnostics: list[str] = []
+    for line in stderr.strip().splitlines():
+        if line.startswith(("error:", "warning:")) or not diagnostics:
+            diagnostics.append(line)
+        else:
+            diagnostics[-1] += "\n" + line
+    return [diagnostic.rstrip() for diagnostic in diagnostics]
+
+
+def run_typst_command(args: list[str]) -> tuple[bool, list[str]]:
     """
     运行 typst 命令。可在多个线程中同时调用，因此不直接打印输出。
 
@@ -328,7 +350,7 @@ def run_typst_command(args: list[str]) -> tuple[bool, str]:
         args: typst 命令参数列表
 
     返回:
-        tuple[bool, str]: 命令是否成功执行，以及失败时的错误信息
+        tuple[bool, list[str]]: 命令是否成功执行，以及需要显示的错误和警告
     """
     try:
         result = subprocess.run(
@@ -339,20 +361,29 @@ def run_typst_command(args: list[str]) -> tuple[bool, str]:
             check=False,
         )
     except FileNotFoundError:
-        return False, (
-            "未找到 typst 命令。请确保已安装 Typst 并添加到 PATH 环境变量中。\n"
-            "📝 安装说明: https://typst.app/open-source/#download"
-        )
+        return False, [
+            (
+                "未找到 typst 命令。请确保已安装 Typst 并添加到 PATH 环境变量中。\n"
+                "📝 安装说明: https://typst.app/open-source/#download"
+            )
+        ]
     except (OSError, UnicodeError) as e:
-        return False, f"执行 typst 命令时出错: {e}"
-    if result.returncode != 0:
-        return False, result.stderr.strip()
-    return True, ""
+        return False, [f"执行 typst 命令时出错: {e}"]
+
+    diagnostics = split_diagnostics(result.stderr)
+    if "--format" in args and args[args.index("--format") + 1] == "html":
+        diagnostics = [
+            diagnostic
+            for diagnostic in diagnostics
+            if not diagnostic.startswith(HTML_IGNORED_WARNINGS)
+        ]
+    return result.returncode == 0, diagnostics
 
 
 def run_typst_jobs(jobs: list[list[str]]) -> list[bool]:
     """
-    并行运行多个 typst 命令，并按提交顺序输出错误信息。
+    并行运行多个 typst 命令，并按提交顺序输出错误和警告。
+    已在本次构建中显示过的信息不再重复显示。
 
     参数:
         jobs: typst 命令参数列表，每项的最后两个参数为源文件和输出路径
@@ -365,14 +396,21 @@ def run_typst_jobs(jobs: list[list[str]]) -> list[bool]:
     with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as executor:
         results = list(executor.map(run_typst_command, jobs))
 
-    reported = set()
-    for args, (ok, message) in zip(jobs, results, strict=True):
+    for args, (ok, diagnostics) in zip(jobs, results, strict=True):
+        # 按“消息 + 出错位置”去重：父级 index.typ 中的错误会以不同的导入路径
+        # 出现在每个子页面中，只需显示一次
+        new = []
+        for diagnostic in diagnostics:
+            key = "\n".join(diagnostic.splitlines()[:2])
+            if key not in reported_diagnostics:
+                reported_diagnostics.add(key)
+                new.append(diagnostic)
         if not ok:
-            print(f"  ❌ {args[-2]} 编译失败")
-            # 同一源文件编译出的多个页面（如标签页）只显示一次相同的信息
-            if message and message not in reported:
-                reported.add(message)
-                print(textwrap.indent(message, "    "))
+            print(f"  ❌ {args[-2]} 编译失败" + ("" if new else "（错误同上）"))
+        elif new:
+            print(f"  ⚠️ {args[-2]}")
+        for diagnostic in new:
+            print(textwrap.indent(diagnostic, "    "))
     return [ok for ok, _ in results]
 
 
@@ -1675,6 +1713,7 @@ def build(force: bool = False) -> bool:
 
     # 确保输出目录存在
     SITE_DIR.mkdir(parents=True, exist_ok=True)
+    reported_diagnostics.clear()
 
     results = []
 
