@@ -1885,7 +1885,7 @@ def create_parser() -> argparse.ArgumentParser:
     pdf_parser = subparsers.add_parser("pdf", help="仅构建 PDF 文件")
     pdf_parser.add_argument("-f", "--force", action="store_true", help="强制完整重建")
 
-    subparsers.add_parser("assets", help="仅复制静态资源")
+    subparsers.add_parser("assets", help="仅复制静态资源和 content/ 中的资源文件")
     subparsers.add_parser("clean", help="清理生成的文件")
 
     for command, help_text in (
@@ -1933,7 +1933,7 @@ if __name__ == "__main__":
         case "pdf":
             success = build_pdf(force)
         case "assets":
-            success = copy_assets()
+            success = copy_assets(force) and copy_content_assets(force)
         case "clean":
             success = clean()
         case "preview":

@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: `build.py assets` now also copies images and other resource files from `content/`
 - Fix: The local preview server now listens on `127.0.0.1` only and is no longer exposed to the local network
 - Fix: Removing `website-url` now also removes the previously generated `sitemap.xml` and `robots.txt`, keeping files of the same name placed in `content/`
 - Fix: RSS generation errors now show the actual cause instead of mentioning the removed feedgen library
