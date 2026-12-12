@@ -109,6 +109,23 @@ MATH NOTATION
 	overflow-y: hidden;
 }
 
+/* Numbered equations: keep the formula centered and the number at the right */
+.math-block.is-numbered {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	column-gap: 1em;
+}
+
+.math-block.is-numbered > :first-child {
+	grid-column: 2;
+}
+
+.math-number {
+	grid-column: 3;
+	justify-self: end;
+}
+
 figure > .math-block {
 	width: 100%;
 	margin: 0 auto;

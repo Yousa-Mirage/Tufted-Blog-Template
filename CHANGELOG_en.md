@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: Numbered block equations now show their numbers on the web, matching the numbers used in references
 - Fix: Figure captions now follow the `numbering` and `supplement` settings, and no longer show a number when `numbering: none`
 - Fix: Rich content in page `title`, `author`, and `description` no longer fails to compile and is converted to plain text in metadata; `og:title` falls back to the site title when no title is set
 - Fix: Repeated references with `#footnote(<label>)` no longer fail to compile and link to the existing margin note
