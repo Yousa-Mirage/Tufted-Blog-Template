@@ -66,6 +66,7 @@ SITE_DIR = Path("_site")  # 输出目录
 ASSETS_DIR = Path("assets")  # 静态资源目录
 CONFIG_FILE = Path("config.typ")  # 全局配置文件
 TAG_CACHE_DIR = Path("target/tufted-tags")
+BUILD_CACHE_DIR = Path("target/tufted-build")  # 依赖记录与产物清单
 MATHML_MIN_TYPST_VERSION = (0, 15, 0)
 
 
@@ -200,134 +201,16 @@ def get_file_mtime(path: Path) -> float:
         return 0.0
 
 
-def is_dep_file(path: Path) -> bool:
-    """
-    判断一个文件是否被追踪为依赖）。
-
-    content/ 下的普通页面文件不被视为模板文件，因为它们是独立的页面，
-    不应该相互依赖。
-
-    参数:
-        path: 文件路径
-
-    返回:
-        bool: 是否是依赖文件
-    """
-    try:
-        resolved_path = path.resolve()
-        project_root = Path(__file__).parent.resolve()
-        content_dir = (project_root / CONTENT_DIR).resolve()
-
-        # config.typ 是依赖文件
-        if resolved_path == (project_root / CONFIG_FILE).resolve():
-            return True
-
-        # 检查是否在 content/ 目录下
-        try:
-            relative_to_content = resolved_path.relative_to(content_dir)
-            # content/_* 目录下的文件视为依赖文件
-            parts = relative_to_content.parts
-            return bool(parts and parts[0].startswith("_"))
-        except ValueError:
-            # 不在 content/ 目录下，视为依赖文件（如 config.typ）
-            return True
-
-    except (OSError, RuntimeError):
-        return True
+def deps_file(output: Path) -> Path:
+    """返回 Typst 为某个产物记录依赖的 JSON 文件路径。"""
+    key = sha256(output.as_posix().encode("utf-8")).hexdigest()
+    return BUILD_CACHE_DIR / "deps" / (key + ".json")
 
 
-def find_typ_dependencies(typ_file: Path) -> set[Path]:
-    """
-    解析 .typ 文件中的依赖（通过 #import 和 #include 导入的文件）。
-
-    只追踪 .typ 文件的依赖，忽略 content/ 下的普通页面文件。
-    其他资源文件（如 .md, .bib, 图片等）通过 copy_content_assets 处理。
-
-    参数:
-        typ_file: .typ 文件路径
-
-    返回:
-        set[Path]: 依赖的 .typ 文件路径集合
-    """
-    dependencies: set[Path] = set()
-
-    try:
-        content = typ_file.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as e:
-        print(f"⚠️ 无法读取依赖文件 {typ_file}: {e}")
-        return dependencies
-
-    # 获取文件所在目录，用于解析相对路径
-    base_dir = typ_file.parent
-
-    patterns = [
-        r'#import\s+"([^"]+)"',
-        r"#import\s+'([^']+)'",
-        r'#include\s+"([^"]+)"',
-        r"#include\s+'([^']+)'",
-    ]
-
-    for pattern in patterns:
-        for match in re.finditer(pattern, content):
-            dep_path_str = match.group(1)
-
-            # 跳过包导入（如 @preview/xxx）
-            if dep_path_str.startswith("@"):
-                continue
-
-            # 解析相对路径
-            if dep_path_str.startswith("/"):
-                # 相对于项目根目录的路径
-                dep_path = Path(dep_path_str.lstrip("/"))
-            else:
-                # 相对于当前文件的路径
-                dep_path = base_dir / dep_path_str
-
-            # 规范化路径，只追踪 .typ 文件
-            try:
-                dep_path = dep_path.resolve()
-                if (
-                    dep_path.exists()
-                    and dep_path.suffix == ".typ"
-                    and is_dep_file(dep_path)
-                ):
-                    dependencies.add(dep_path)
-            except (OSError, RuntimeError) as e:
-                print(f"⚠️ 无法解析依赖路径 {dep_path}: {e}")
-
-    return dependencies
-
-
-def get_all_dependencies(typ_file: Path, visited: set[Path] | None = None) -> set[Path]:
-    """
-    递归获取 .typ 文件的所有依赖（包括传递依赖）。
-
-    参数:
-        typ_file: .typ 文件路径
-        visited: 已访问的文件集合（用于避免循环依赖）
-
-    返回:
-        set[Path]: 所有依赖文件路径集合
-    """
-    if visited is None:
-        visited = set()
-
-    # 避免循环依赖
-    abs_path = typ_file.resolve()
-    if abs_path in visited:
-        return set()
-    visited.add(abs_path)
-
-    all_deps: set[Path] = set()
-    direct_deps = find_typ_dependencies(typ_file)
-
-    for dep in direct_deps:
-        all_deps.add(dep)
-        # 只对 .typ 文件递归查找依赖
-        if dep.suffix == ".typ":
-            all_deps.update(get_all_dependencies(dep, visited))
-
-    return all_deps
+def deps_args(output: Path) -> list[str]:
+    """让 Typst 在编译时写出该产物实际读取的全部文件。"""
+    deps_file(output).parent.mkdir(parents=True, exist_ok=True)
+    return ["--deps", str(deps_file(output)), "--deps-format", "json"]
 
 
 def needs_rebuild(
@@ -336,78 +219,36 @@ def needs_rebuild(
     """
     判断是否需要重新构建。
 
+    依赖由 Typst 在上一次编译时通过 `--deps` 记录，包含页面实际读取的所有文件：
+    导入的模板（包括父目录的 index.typ）、图片、参考文献、语法定义、数据文件等。
+
     当以下任一条件满足时需要重建：
-    1. 目标文件不存在
-    2. 源文件比目标文件新
+    1. 目标文件或其依赖记录不存在
+    2. 源文件或任何记录的依赖比目标文件新，或已被删除
     3. 任何额外依赖文件比目标文件新
-    4. 源文件的任何导入依赖比目标文件新
-    5. 源文件同目录下的任何非 .typ 文件比目标文件新（如 .md, .bib, 图片等）
 
     参数:
         source: 源文件路径
         target: 目标文件路径
-        extra_deps: 额外的依赖文件列表（如 config.typ）
+        extra_deps: 额外的依赖文件列表（如 build.py 和标签数据）
 
     返回:
         bool: 是否需要重新构建
     """
-    # 目标不存在，需要构建
     if not target.exists():
         return True
 
-    target_mtime = get_file_mtime(target)
-
-    # 源文件更新了
-    if get_file_mtime(source) > target_mtime:
+    try:
+        inputs = json.loads(deps_file(target).read_text(encoding="utf-8"))["inputs"]
+    except (OSError, ValueError, KeyError, TypeError):
         return True
 
-    # 检查额外依赖
-    if extra_deps:
-        for dep in extra_deps:
-            if dep.exists() and get_file_mtime(dep) > target_mtime:
-                return True
-
-    # 检查源文件的导入依赖
-    for dep in get_all_dependencies(source):
-        if get_file_mtime(dep) > target_mtime:
+    target_mtime = get_file_mtime(target)
+    for dep in [source, *map(Path, inputs)]:
+        if not dep.exists() or get_file_mtime(dep) > target_mtime:
             return True
 
-    # 检查源文件同目录下的非 .typ 资源文件（如 .md, .bib, 图片等）
-    # 只检查同一目录，不递归子目录，避免过度重编译
-    source_dir = source.parent
-    for item in source_dir.iterdir():
-        if (
-            item.is_file()
-            and item.suffix != ".typ"
-            and get_file_mtime(item) > target_mtime
-        ):
-            return True
-
-    return False
-
-
-def find_common_dependencies() -> list[Path]:
-    """
-    查找所有文件的公共依赖（如 config.typ）。
-
-    返回:
-        list[Path]: 公共依赖文件路径列表
-    """
-    common_deps = []
-
-    # config.typ 是全局配置，修改后所有页面都需要重建
-    if CONFIG_FILE.exists():
-        common_deps.append(CONFIG_FILE)
-
-    # 可以在这里添加其他公共依赖
-    # 例如：查找 content/_* 目录下的模板文件
-    if CONTENT_DIR.exists():
-        for item in CONTENT_DIR.iterdir():
-            if item.is_dir() and item.name.startswith("_"):
-                for typ_file in item.rglob("*.typ"):
-                    common_deps.append(typ_file)
-
-    return common_deps
+    return any(get_file_mtime(dep) > target_mtime for dep in extra_deps or [])
 
 
 # ============================================================================
@@ -429,6 +270,31 @@ def find_typ_files() -> list[Path]:
         if not any(part.startswith("_") for part in parts):
             typ_files.append(typ_file)
     return typ_files
+
+
+def find_content_assets() -> list[Path]:
+    """
+    查找 content/ 目录下需要原样复制的非 .typ 文件（如图片），
+    排除路径中包含以下划线开头的目录或文件。
+
+    返回:
+        list[Path]: 资源文件路径列表
+    """
+    return [
+        item
+        for item in CONTENT_DIR.rglob("*")
+        if item.is_file()
+        and item.suffix != ".typ"
+        and not any(
+            part.startswith("_") for part in item.relative_to(CONTENT_DIR).parts
+        )
+    ]
+
+
+def get_source_output_path(typ_file: Path) -> Path:
+    """返回页面源文件的产物路径：文件名含 PDF 的编译为 PDF，其余为 HTML。"""
+    kind = "pdf" if "pdf" in typ_file.stem.lower() else "html"
+    return get_file_output_path(typ_file, kind)
 
 
 def get_file_output_path(typ_file: Path, type: Literal["pdf", "html"]) -> Path:
@@ -646,6 +512,7 @@ def html_compile_args(
         "--input",
         f"tag-scopes=/{scope_file.as_posix()}",
         *[arg for value in inputs for arg in ("--input", value)],
+        *deps_args(output),
         str(source),
         str(output),
     ]
@@ -684,11 +551,8 @@ def build_html(force: bool = False) -> bool:
                 hints[source] = hint
         initial_scopes = sorted(set(hints.values()))
         scope_file = save_tag_data(TAG_CACHE_DIR / "scopes.json", initial_scopes)
-        common_deps = [
-            *find_common_dependencies(),
-            *Path("tufted-lib").rglob("*.typ"),
-            Path(__file__),
-        ]
+        # 页面依赖由 Typst 记录，这里只需额外追踪构建脚本本身
+        common_deps = [Path(__file__)]
         compiled = set()
 
         def article_args(source: Path, output: Path) -> list[str]:
@@ -945,9 +809,6 @@ def build_pdf(force: bool = False) -> bool:
 
     print("正在构建 PDF 文件...")
 
-    # 获取公共依赖
-    common_deps = find_common_dependencies()
-
     def build_pdf_args(typ_file: Path, output_path: Path) -> list[str]:
         """构建 PDF 编译参数"""
         return [
@@ -956,6 +817,7 @@ def build_pdf(force: bool = False) -> bool:
             ".",
             "--font-path",
             str(ASSETS_DIR),
+            *deps_args(output_path),
             str(typ_file),
             str(output_path),
         ]
@@ -963,7 +825,7 @@ def build_pdf(force: bool = False) -> bool:
     stats = _compile_files(
         pdf_files,
         force,
-        common_deps,
+        [Path(__file__)],
         lambda typ_file: get_file_output_path(typ_file, "pdf"),
         build_pdf_args,
     )
@@ -1011,18 +873,8 @@ def copy_content_assets(force: bool = False) -> bool:
         copy_count = 0
         skip_count = 0
 
-        for item in CONTENT_DIR.rglob("*"):
-            # 跳过目录和 .typ 文件
-            if item.is_dir() or item.suffix == ".typ":
-                continue
-
-            # 跳过以下划线开头的路径
-            relative_path = item.relative_to(CONTENT_DIR)
-            if any(part.startswith("_") for part in relative_path.parts):
-                continue
-
-            # 计算目标路径
-            target_path = SITE_DIR / relative_path
+        for item in find_content_assets():
+            target_path = SITE_DIR / item.relative_to(CONTENT_DIR)
 
             # 增量复制检查
             if (
@@ -1063,9 +915,10 @@ def clean() -> bool:
         else:
             print(f"  输出目录 {SITE_DIR} 不存在。")
 
-        if TAG_CACHE_DIR.exists():
-            shutil.rmtree(TAG_CACHE_DIR)
-            print(f"  ✅ 已清理 {TAG_CACHE_DIR}/ 目录。")
+        for cache_dir in (TAG_CACHE_DIR, BUILD_CACHE_DIR):
+            if cache_dir.exists():
+                shutil.rmtree(cache_dir)
+                print(f"  ✅ 已清理 {cache_dir}/ 目录。")
         return True
     except OSError as e:
         print(f"  ❌ 清理失败: {e}")
@@ -1760,6 +1613,46 @@ Sitemap: {site_url}/sitemap.xml
         return False
 
 
+def prune_stale_outputs() -> bool:
+    """
+    删除源文件已不存在的页面和资源产物。
+
+    上次构建的产物记录在清单中；本次不再对应任何源文件的条目会被删除，
+    连同其依赖记录和清空后的目录。不在清单中的文件（如手动放入 _site/ 的文件）不受影响。
+    """
+    manifest = BUILD_CACHE_DIR / "outputs.json"
+    expected = {get_source_output_path(source) for source in find_typ_files()}
+    expected.update(
+        SITE_DIR / item.relative_to(CONTENT_DIR) for item in find_content_assets()
+    )
+
+    try:
+        previous = (
+            {Path(path) for path in json.loads(manifest.read_text(encoding="utf-8"))}
+            if manifest.exists()
+            else set()
+        )
+        removed = 0
+        for path in sorted(previous - expected):
+            if not path.is_relative_to(SITE_DIR) or ".." in path.parts:
+                continue
+            deps_file(path).unlink(missing_ok=True)
+            if path.is_file():
+                path.unlink()
+                removed += 1
+            parent = path.parent
+            while parent != SITE_DIR and parent.is_dir() and not any(parent.iterdir()):
+                parent.rmdir()
+                parent = parent.parent
+        save_tag_data(manifest, sorted(path.as_posix() for path in expected))
+        if removed:
+            print(f"🧹 已清理 {removed} 个过期产物。")
+        return True
+    except (OSError, ValueError) as e:
+        print(f"❌ 清理过期产物失败: {e}")
+        return False
+
+
 def build(force: bool = False) -> bool:
     """
     完整构建：HTML + PDF + 资源。
@@ -1787,6 +1680,7 @@ def build(force: bool = False) -> bool:
 
     results.append(copy_assets())
     results.append(copy_content_assets(force))
+    results.append(prune_stale_outputs())
 
     if site_url := get_site_url():
         results.append(generate_sitemap(site_url))
@@ -1833,16 +1727,9 @@ def watch(port: int = 8000, open_browser_flag: bool = True) -> bool:
     """Build once, then rebuild on input changes while preview is running."""
     stop = threading.Event()
     snapshot = watch_snapshot()
-    sources = set(find_typ_files())
 
     def rebuild() -> None:
-        nonlocal sources
         try:
-            current = set(find_typ_files())
-            for source in sources - current:
-                kind = "pdf" if "pdf" in source.stem.lower() else "html"
-                get_file_output_path(source, kind).unlink(missing_ok=True)
-            sources = current
             build()
         except Exception:
             logging.getLogger(__name__).exception("❌ 自动构建失败")
