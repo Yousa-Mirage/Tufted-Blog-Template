@@ -29,6 +29,7 @@ Development updates will be recorded here.
 - Fix: Incremental builds now use the dependencies recorded by Typst, so pages rebuild after changes to a parent `index.typ`, images in subdirectories, or any other file they read; deleted pages and assets are removed from `_site/`, the sitemap, and RSS
 - Fix: Canonical links, `og:url`, and sitemap entries for standalone pages such as `content/about.typ` now point to the actual `/about.html`, and non-ASCII paths are percent-encoded
 - Fix: Relative site links starting with `../` and `.html` links with `#` anchors no longer open in a new tab
+- Performance: Bundled and custom scripts, except the theme script, are now loaded with `defer` and no longer block rendering
 - Performance: Pages are now compiled in parallel, cutting full build time for the example site by more than half
 - Style: Improved native `quote` HTML output with left-aligned block quotes without quotation marks by default and a separate right-aligned attribution.
 - Refactor: Organized navigation icons and bundled scripts under `assets/icons/` and `assets/scripts/`, preserving custom script paths

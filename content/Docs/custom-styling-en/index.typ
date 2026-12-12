@@ -81,6 +81,8 @@ If you want to add your own JavaScript file, you can use the `js-scripts` parame
 )
 ```
 
+Like the bundled scripts, custom scripts are loaded with `defer`: they don't block rendering, run in order after the page is parsed, and run after the bundled scripts.
+
 If you need to add a JavaScript file only for a specific page, you can set `js-scripts` in that page's metadata:
 
 ```typst

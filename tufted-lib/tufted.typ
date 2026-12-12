@@ -38,7 +38,7 @@
 ///   (`.woff2`, `.woff`, `.ttf`, `.otf`) get an `@font-face` rule; other URLs,
 ///   such as Google Fonts or CDN stylesheets, are loaded as stylesheets.
 /// - `css`: Additional stylesheet URLs appended after the bundled styles.
-/// - `js-scripts`: Additional script URLs, loaded after the bundled scripts.
+/// - `js-scripts`: Additional script URLs, loaded with `defer` after the bundled scripts.
 /// - `margin-citations`: Enable bibliography entries as margin notes.
 /// - `content`: Main page content.
 ///
@@ -181,17 +181,18 @@
         }
 
         // load JS scripts
+        let theme-js = "/assets/scripts/theme-toggle.js"
+        html.script(src: theme-js)
         let base-js = (
           "/assets/scripts/code-blocks.js",
           "/assets/scripts/format-headings.js",
-          "/assets/scripts/theme-toggle.js",
           "/assets/scripts/marginnote-toggle.js",
           "/assets/scripts/toc.js",
           "/assets/scripts/back-to-top.js",
           "/assets/scripts/math-copy.js",
         )
-        for (js-src) in (base-js + js-scripts).dedup() {
-          html.script(src: js-src)
+        for (js-src) in (base-js + js-scripts).dedup().filter(src => src != theme-js) {
+          html.script(src: js-src, defer: true)
         }
         // Must run before sidenote-layout.js so the new notes get laid out
         if margin-citations { html.script(type: "module", src: "/assets/scripts/cite-margin.js") }
