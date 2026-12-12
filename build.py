@@ -1623,6 +1623,10 @@ def generate_rss(site_url: str) -> bool:
         return False
 
 
+# sitemap 的 lastmod 接受 W3C 日期格式，这里只使用页面中的 YYYY-MM-DD 日期
+SITEMAP_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
 def generate_sitemap(site_url: str) -> bool:
     """
     使用 Python 标准库 xml.etree.ElementTree 生成 sitemap.xml。
@@ -1642,14 +1646,15 @@ def generate_sitemap(site_url: str) -> bool:
     for file_path in sorted(SITE_DIR.rglob("*.html")):
         full_url = site_url + quote(get_html_route(file_path), safe="/")
 
-        # 获取最后修改时间
-        mtime = file_path.stat().st_mtime
-        lastmod = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d")
-
         # 创建 url 元素
         url_elem = ET.SubElement(urlset, "url")
         ET.SubElement(url_elem, "loc").text = full_url
-        ET.SubElement(url_elem, "lastmod").text = lastmod
+
+        # lastmod 使用页面的 date 元数据。产物的修改时间只是构建时间（CI 中每次都会变），
+        # 对搜索引擎没有意义；没有日期的页面不写 lastmod（该字段是可选的）
+        date = parse_html_metadata(file_path).get("date", "")
+        if SITEMAP_DATE.fullmatch(date):
+            ET.SubElement(url_elem, "lastmod").text = date
 
     # 生成 XML 字符串
     ET.indent(urlset, space="  ")
