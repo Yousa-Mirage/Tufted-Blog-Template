@@ -137,14 +137,9 @@
   // Link
   let page-path = sys.inputs.at("page-path", default: none)
 
+  // build.py passes the URL-encoded route, e.g. `/`, `/Blog/post/` or `/about.html`.
   let canonical-url = if website-url != none and page-path != none {
-    let clean-site-url = website-url.trim("/", at: end)
-    let clean-path = page-path.trim("/")
-    if clean-path == "" {
-      clean-site-url + "/"
-    } else {
-      clean-site-url + "/" + clean-path + "/"
-    }
+    website-url.trim("/", at: end) + "/" + page-path.trim("/", at: start)
   } else {
     none
   }

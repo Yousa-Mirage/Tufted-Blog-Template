@@ -490,11 +490,6 @@ def html_compile_args(
     source: Path, output: Path, scope_file: Path, *inputs: str
 ) -> list[str]:
     route = get_html_route(output)
-    page_path = (
-        route.strip("/")
-        if output.name == "index.html"
-        else route[1:].removesuffix(".html")
-    )
     return [
         "compile",
         "--root",
@@ -506,7 +501,7 @@ def html_compile_args(
         "--format",
         "html",
         "--input",
-        f"page-path={page_path}",
+        f"page-path={quote(route, safe='/')}",
         "--input",
         f"tag-page-path={route}",
         "--input",
@@ -1370,8 +1365,8 @@ def collect_posts(dirs: set[str], site_url: str) -> list[dict]:
                 continue
 
             title, description, link, date_obj = extract_post_metadata(index_html)
-            link = link or urljoin(
-                site_url.rstrip("/") + "/", item.relative_to(SITE_DIR).as_posix() + "/"
+            link = link or site_url.rstrip("/") + quote(
+                get_html_route(index_html), safe="/"
             )
 
             if not date_obj:
@@ -1556,21 +1551,9 @@ def generate_sitemap(site_url: str) -> bool:
     # 创建根元素
     urlset = ET.Element("urlset", xmlns=sitemap_ns)
 
-    # 遍历 _site 目录
+    # 遍历 _site 目录，网址与页面的 canonical 保持一致
     for file_path in sorted(SITE_DIR.rglob("*.html")):
-        rel_path = file_path.relative_to(SITE_DIR).as_posix()
-
-        # 确定 URL 路径
-        if rel_path == "index.html":
-            url_path = ""
-        elif rel_path.endswith("/index.html"):
-            url_path = rel_path.removesuffix("index.html")
-        elif rel_path.endswith(".html"):
-            url_path = rel_path.removesuffix(".html") + "/"
-        else:
-            url_path = rel_path
-
-        full_url = f"{site_url}/{url_path}"
+        full_url = site_url + quote(get_html_route(file_path), safe="/")
 
         # 获取最后修改时间
         mtime = file_path.stat().st_mtime
