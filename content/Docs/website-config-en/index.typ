@@ -228,7 +228,7 @@ This inherits all default configuration.
 
 All `**/index.typ` files under `content/` become accessible pages. The URL path corresponds to the folder path (e.g. `content/Blog/index.typ` → `example.github.io/Blog`). Each subpage imports `template` and `tufted` from its parent directory's `../index.typ`, enabling inheritance layer by layer without redefining the template.
 
-You can modify the template at any level using `.with()`, and subpages will inherit the changes. For example, to change the current page title, description, and add a publication date:
+You can change the parameters of the current page with `.with()`. For example, to change the current page title, description, and add a publication date:
 
 ```typst
 #import "../index.typ": template, tufted
@@ -238,6 +238,15 @@ You can modify the template at any level using `.with()`, and subpages will inhe
   date: datetime(year: 2026, month: 1, day: 29),
   extra-info: [Written in Dongcheng District, Beijing, before the snow.],
 )
+```
+
+`#show: template.with(...)` only applies to the current page; subpages still import the original `template` from their parent directory. To apply new settings to every subpage in a section, first redefine `template` with `#let`, so subpages import the modified version:
+
+```typst
+// content/Blog/index.typ
+#import "../index.typ": template, tufted
+#let template = template.with(lang: "en") // inherited by Blog and all its subpages
+#show: template.with(title: "Blog") // applies to this page only
 ```
 
 == Custom Site Icon

@@ -34,6 +34,7 @@ Development updates will be recorded here.
 - Performance: Pages are now compiled in parallel, cutting full build time for the example site by more than half
 - Style: Improved native `quote` HTML output with left-aligned block quotes without quotation marks by default and a separate right-aligned attribution.
 - Refactor: Organized navigation icons and bundled scripts under `assets/icons/` and `assets/scripts/`, preserving custom script paths
+- Docs: Corrected the inheritance guide: `#show: template.with()` only affects the current page; use `#let template = template.with()` to pass changes to subpages
 - Chore: The deploy workflow now pins Typst 0.15.x and avoids running deployments concurrently
 - Chore: Added VS Code project settings to use Tinymist's HTML target and disable automatic PDF export on save
 

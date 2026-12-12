@@ -227,7 +227,7 @@ SEO (Search Engine Optimization，搜索引擎优化) 参数用于优化网站�
 
 `content/` 目录中所有的 `**/index.typ` 文件都会成为可访问的页面，其路径对应文件夹的路径（例如 `content/Blog/index.typ` → `example.github.io/Blog`）。所有子页面均从其父目录的 `../index.typ` 中导入 `template` 和 `tufted`，从而实现层层继承，无需重复定义模板。
 
-你可以在任何层级、任何页面中使用 `.with()` 修改 `template` 的定义，子页面都会继承这些更改。例如，要修改当前页面的标题、描述并添加文章日期，可以这样：
+你可以在任何页面中使用 `.with()` 修改当前页面的参数。例如，要修改当前页面的标题、描述并添加文章日期，可以这样：
 
 ```typst
 #import "../index.typ": template, tufted
@@ -237,6 +237,15 @@ SEO (Search Engine Optimization，搜索引擎优化) 参数用于优化网站�
   date: datetime(year: 2026, month: 1, day: 29),
   extra-info: [写于北京市东城区，雪来临时。],
 )
+```
+
+`#show: template.with(...)` 只作用于当前页面，子页面导入的仍是父目录中原来的 `template`。如果希望某个栏目下的所有子页面都使用新的设置，需要先用 `#let` 重新定义 `template`，子页面导入时就会得到修改后的版本：
+
+```typst
+// content/Blog/index.typ
+#import "../index.typ": template, tufted
+#let template = template.with(lang: "en") // Blog 及其所有子页面都会继承
+#show: template.with(title: "Blog") // 只作用于当前页面
 ```
 
 == 自定义网站图标
