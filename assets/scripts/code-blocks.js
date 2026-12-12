@@ -4,6 +4,12 @@
 document.addEventListener("DOMContentLoaded", () => {
   const codeBlocks = document.querySelectorAll("pre > code");
   const RESET_DELAY = 2000;
+  const isChinese = document.documentElement.lang
+    ?.toLowerCase()
+    .startsWith("zh");
+  const labels = isChinese
+    ? { copy: "复制", copied: "已复制", error: "复制失败" }
+    : { copy: "Copy", copied: "Copied!", error: "Error" };
 
   codeBlocks.forEach((codeBlock) => {
     const pre = codeBlock.parentElement;
@@ -46,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const copyButton = document.createElement("button");
     copyButton.className = "copy-button";
     copyButton.type = "button";
-    copyButton.textContent = "Copy";
+    copyButton.textContent = labels.copy;
     let resetTimer;
 
     // Show feedback briefly, then restore the label. Clicking again restarts
@@ -56,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
       copyButton.textContent = text;
       copyButton.classList.toggle("copied", className === "copied");
       resetTimer = setTimeout(() => {
-        copyButton.textContent = "Copy";
+        copyButton.textContent = labels.copy;
         copyButton.classList.remove("copied");
       }, RESET_DELAY);
     };
@@ -78,11 +84,11 @@ document.addEventListener("DOMContentLoaded", () => {
       navigator.clipboard
         .writeText(codeText)
         .then(() => {
-          showFeedback("Copied!", "copied");
+          showFeedback(labels.copied, "copied");
         })
         .catch((err) => {
           console.error("Failed to copy text: ", err);
-          showFeedback("Error");
+          showFeedback(labels.error);
         });
     });
 

@@ -57,9 +57,15 @@
   function updateToggleButton(theme) {
     const button = document.getElementById("theme-toggle");
     if (!button) return;
+    const isChinese = document.documentElement.lang
+      ?.toLowerCase()
+      .startsWith("zh");
+    const label = isChinese
+      ? { dark: "切换到浅色模式", light: "切换到深色模式" }
+      : { dark: "Switch to light mode", light: "Switch to dark mode" };
     button.setAttribute(
       "aria-label",
-      theme === "dark" ? "切换到浅色模式" : "切换到深色模式",
+      theme === "dark" ? label.dark : label.light,
     );
   }
 

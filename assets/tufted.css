@@ -202,6 +202,11 @@ figure > .math-block {
 	transform: translateY(0);
 }
 
+.math-inline.is-copyable:lang(zh)::after,
+.math-block.is-copyable:lang(zh)::after {
+	content: "复制 MathML";
+}
+
 .math-inline.is-copyable.is-copied::after,
 .math-block.is-copyable.is-copied::after {
 	content: "Copied";
@@ -209,6 +214,11 @@ figure > .math-block {
 	border-color: var(--theme-copy-btn-copied-border, #008000);
 	background: var(--theme-copy-btn-copied-bg, #e6fffa);
 	opacity: 1;
+}
+
+.math-inline.is-copyable.is-copied:lang(zh)::after,
+.math-block.is-copyable.is-copied:lang(zh)::after {
+	content: "已复制";
 }
 
 .math-inline > math,
