@@ -6,6 +6,7 @@
 
 Development updates will be recorded here.
 
+- Feature: Added web support for text sizes set with `#text(size: ...)`, converted to `em` relative to the surrounding text
 - Feature: Added web support for text colors set with `#text(fill: ...)`, with dark colors lightened automatically in dark mode
 - Feature: Added article `tags` and index `tag-index` with automatic tag archives, sidebar navigation, article tag links, and mobile layouts (#53)
 - Feature: Added `build.py watch` to start local preview and rebuild on save. (#56)

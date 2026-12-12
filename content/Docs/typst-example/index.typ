@@ -51,17 +51,24 @@
 如果要显示特殊字符，需要转义：\* \_ \# \$ \@
 ```
 
-你可以使用 `#text(fill: ...)` 改变文字颜色，例如 #text(fill: red)[红色]、#text(fill: blue)[蓝色]、#text(fill: rgb("#8e44ad"))[紫色]，公式也可以着色：#text(fill: orange)[$E = m c^2$]。
+可以使用 `#text(fill: ...)` 改变文字颜色，例如 #text(fill: red)[红色]、#text(fill: blue)[蓝色]、#text(fill: rgb("#8e44ad"))[紫色]，公式也可以着色：#text(fill: orange)[$E = m c^2$]。
 
 ```typ
 #text(fill: red)[红色]、#text(fill: blue)[蓝色]、#text(fill: rgb("#8e44ad"))[紫色]
 #text(fill: orange)[$E = m c^2$]
 ```
 
-网站的视觉外观由 CSS 控制，目前不能在 Typst 中直接改变文字的 #text(size: 14pt)[大小] 或 #text(font: "Liu Jian Mao Cao")[字体]。如需修改，请在 `assets/custom.css` 文件中添加自定义 CSS 样式。
+可以使用 `#text(size: ...)` 改变文字大小，例如 #text(size: 0.8em)[小号]、#text(size: 1.5em)[大号]，公式也会一同缩放：#text(size: 1.5em)[$E = m c^2$]。推荐使用 `em` 相对单位；`14pt` 这样的绝对大小会按 Typst 默认的 `11pt` 换算为相对大小。
 
 ```typ
-目前不能在 Typst 中直接改变文字的 #text(size: 14pt)[大小] 或 #text(font: "Liu Jian Mao Cao")[字体]。
+#text(size: 0.8em)[小号]、#text(size: 1.5em)[大号]
+#text(size: 1.5em)[$E = m c^2$]
+```
+
+网站的视觉外观由 CSS 控制，目前不能在 Typst 中直接改变文字的 #text(font: "Liu Jian Mao Cao")[字体]。如需修改，请在 `assets/custom.css` 文件中添加自定义 CSS 样式。
+
+```typ
+目前不能在 Typst 中直接改变文字的 #text(font: "Liu Jian Mao Cao")[字体]。
 ```
 
 

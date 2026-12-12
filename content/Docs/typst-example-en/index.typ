@@ -59,10 +59,17 @@ Use `#text(fill: ...)` to change the text color, e.g. #text(fill: red)[red], #te
 #text(fill: orange)[$E = m c^2$]
 ```
 
-The site's visual appearance is controlled by CSS, so you currently cannot directly change the text #text(size: 14pt)[size] or #text(font: "Liu Jian Mao Cao")[font] in Typst. If you want to customize them, add your own CSS rules in `assets/custom.css`.
+Use `#text(size: ...)` to change the text size, e.g. #text(size: 0.8em)[small] or #text(size: 1.5em)[large]. Equations scale too: #text(size: 1.5em)[$E = m c^2$]. Relative `em` units are recommended; absolute sizes such as `14pt` are converted relative to Typst's default `11pt`.
 
 ```typ
-You currently cannot directly change the text #text(size: 14pt)[size] or #text(font: "Liu Jian Mao Cao")[font] in Typst.
+#text(size: 0.8em)[small], #text(size: 1.5em)[large]
+#text(size: 1.5em)[$E = m c^2$]
+```
+
+The site's visual appearance is controlled by CSS, so you currently cannot directly change the text #text(font: "Liu Jian Mao Cao")[font] in Typst. If you want to customize it, add your own CSS rules in `assets/custom.css`.
+
+```typ
+You currently cannot directly change the text #text(font: "Liu Jian Mao Cao")[font] in Typst.
 ```
 
 

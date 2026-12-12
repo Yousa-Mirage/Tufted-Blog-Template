@@ -7,7 +7,7 @@
 
 = Custom Styling / Scripts
 
-The website's visual appearance is controlled by CSS, which means many styles cannot be directly modified in Typst, such as font size and font family.
+The website's visual appearance is controlled by CSS, which means many styles cannot be directly modified in Typst, such as font family.
 
 To change styles, you need to edit the CSS files directly.
 
