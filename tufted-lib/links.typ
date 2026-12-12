@@ -41,11 +41,11 @@
 
 /// Open external and non-HTML resource links in a new browser tab.
 ///
-/// String destinations beginning with `http`, and resource destinations whose
-/// last path segment has a file extension other than `.html` (such as
-/// `CV.pdf`), receive `target="_blank"` and safe `rel` attributes. Internal
-/// pages, including relative ones like `../Docs/`, anchors, and non-string
-/// destinations keep their original rendering.
+/// HTTP(S) destinations, and resource destinations whose last path segment has
+/// a file extension other than `.html` (such as `CV.pdf`), receive
+/// `target="_blank"` and safe `rel` attributes. Internal pages, including
+/// relative ones like `../Docs/`, anchors, other schemes such as `mailto:` and
+/// `tel:`, and non-string destinations keep their original rendering.
 ///
 /// - `content`: Document content containing links.
 ///
@@ -54,13 +54,18 @@
   // Open external links and non-web resources in a new tab
   show link: it => {
     if type(it.dest) == str {
-      // 1. Determine whether it is an external link (starting with http)
-      let is-external = it.dest.starts-with("http")
+      // 1. Determine whether it is an external web link
+      let is-external = (
+        it.dest.match(regex("^(?i)https?://")) != none or it.dest.starts-with("//")
+      )
 
-      // 2. Determine whether it is a "non-web page resource"
+      // 2. Other schemes (mailto:, tel:, ...) are handled by the browser or another app
+      let has-scheme = it.dest.match(regex("^[a-zA-Z][a-zA-Z0-9+.-]*:")) != none
+
+      // 3. Determine whether it is a "non-web page resource"
       let name = it.dest.split("#").first().split("?").first().split("/").last()
       let is-resource = (
-        name.contains(".") and name != "." and name != ".." and not name.ends-with(".html")
+        not has-scheme and name.contains(".") and name != "." and name != ".." and not name.ends-with(".html")
       )
 
       if is-external or is-resource {

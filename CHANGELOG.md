@@ -15,6 +15,7 @@
 - 功能：新增 `favicon` 参数，支持自定义 ICO 标签页图标，默认仍为 `/assets/favicon.ico`
 - 功能：配置 RSS 后，在导航栏显示 RSS 订阅图标 (#51)
 - 功能：新增 `header-icons` 参数和 `tufted.icon-link()` 函数，支持在导航栏添加自定义 SVG 图标链接
+- 修复：`mailto:`、`tel:` 等链接不再在新标签页打开，以 `http` 开头的站内相对路径不再被当作外部链接
 - 修复：构建时显示 Typst 警告（忽略 HTML 导出的实验特性提示和网页字体缺失提示），同一错误在多个页面中只显示一次
 - 修复：带编号的块级公式在网页中显示编号，与引用中的编号一致
 - 修复：图表标题遵循 `numbering` 和 `supplement` 设置，`numbering: none` 时不再显示“图 0”
