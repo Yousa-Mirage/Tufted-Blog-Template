@@ -51,10 +51,17 @@
 如果要显示特殊字符，需要转义：\* \_ \# \$ \@
 ```
 
-网站的视觉外观由 CSS 控制，你目前不能在 Typst 中直接改变文字的 #text(fill: blue)[颜色]、#text(size: 14pt)[大小] 或 #text(font: "Liu Jian Mao Cao")[字体] 等样式。如需修改，请在 `assets/custom.css` 文件中添加自定义 CSS 样式。
+你可以使用 `#text(fill: ...)` 改变文字颜色，例如 #text(fill: red)[红色]、#text(fill: blue)[蓝色]、#text(fill: rgb("#8e44ad"))[紫色]，公式也可以着色：#text(fill: orange)[$E = m c^2$]。
 
 ```typ
-你目前不能在 Typst 中直接改变文字的 #text(fill: blue)[颜色]、#text(size: 14pt)[大小] 或 #text(font: "Liu Jian Mao Cao")[字体] 等样式。
+#text(fill: red)[红色]、#text(fill: blue)[蓝色]、#text(fill: rgb("#8e44ad"))[紫色]
+#text(fill: orange)[$E = m c^2$]
+```
+
+网站的视觉外观由 CSS 控制，目前不能在 Typst 中直接改变文字的 #text(size: 14pt)[大小] 或 #text(font: "Liu Jian Mao Cao")[字体]。如需修改，请在 `assets/custom.css` 文件中添加自定义 CSS 样式。
+
+```typ
+目前不能在 Typst 中直接改变文字的 #text(size: 14pt)[大小] 或 #text(font: "Liu Jian Mao Cao")[字体]。
 ```
 
 

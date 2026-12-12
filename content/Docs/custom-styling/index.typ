@@ -6,7 +6,7 @@
 
 = 自定义样式/脚本
 
-网站的视觉外观由 CSS 控制，这导致很多样式无法在 Typst 中直接修改，如字号、文字颜色等。
+网站的视觉外观由 CSS 控制，这导致很多样式无法在 Typst 中直接修改，如字号、字体等。
 
 如需修改样式，你需要直接修改 CSS 样式文件。
 
@@ -37,6 +37,15 @@
 ```css
 a {
   color: #ff0000;
+}
+```
+
+深色模式下，Typst 文字颜色的 OKLCH 亮度至少为 `0.72`。如需调整提亮程度，可以在 `assets/custom.css` 中覆盖 `--theme-text-color-min-lightness` 变量，设为 `0` 则完全保留原色：
+
+```css
+html[data-theme="dark"],
+html:not([data-theme]) {
+  --theme-text-color-min-lightness: 0.8;
 }
 ```
 

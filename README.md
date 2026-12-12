@@ -230,6 +230,7 @@ Tufted-Blog-Template/
 │   ├── layout.typ             # 页面布局定义
 │   ├── metadata.typ           # SEO 元数据与 RSS 链接
 │   ├── byline.typ             # 文章作者、日期与额外信息
+│   ├── text-style.typ         # 文字样式（颜色）转换
 │   ├── blog-entry.typ         # 博客索引条目
 │   ├── links.typ              # 链接行为
 │   ├── math.typ               # 数学公式处理

@@ -7,7 +7,7 @@
 
 = Custom Styling / Scripts
 
-The website's visual appearance is controlled by CSS, which means many styles cannot be directly modified in Typst, such as font size and text color.
+The website's visual appearance is controlled by CSS, which means many styles cannot be directly modified in Typst, such as font size and font family.
 
 To change styles, you need to edit the CSS files directly.
 
@@ -38,6 +38,15 @@ To customize the website style, just edit `assets/custom.css`. For example, to c
 ```css
 a {
   color: #ff0000;
+}
+```
+
+In dark mode, Typst text colors have an OKLCH lightness of at least `0.72`. To adjust this, override the `--theme-text-color-min-lightness` variable in `assets/custom.css`; set it to `0` to keep the original colors:
+
+```css
+html[data-theme="dark"],
+html:not([data-theme]) {
+  --theme-text-color-min-lightness: 0.8;
 }
 ```
 

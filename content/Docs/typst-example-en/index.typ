@@ -52,10 +52,17 @@ To display special characters, escape them: \* \_ \# \$ \@
 To display special characters, escape them: \* \_ \# \$ \@
 ```
 
-The site's visual appearance is controlled by CSS, so you currently cannot directly change text styles in Typst, such as #text(fill: blue)[color], #text(size: 14pt)[size], or #text(font: "Liu Jian Mao Cao")[font]. If you want to customize them, add your own CSS rules in `assets/custom.css`.
+Use `#text(fill: ...)` to change the text color, e.g. #text(fill: red)[red], #text(fill: blue)[blue], or #text(fill: rgb("#8e44ad"))[purple]. Equations can be colored too: #text(fill: orange)[$E = m c^2$].
 
 ```typ
-You currently cannot directly change text styles in Typst, such as #text(fill: blue)[color], #text(size: 14pt)[size], or #text(font: "Liu Jian Mao Cao")[font].
+#text(fill: red)[red], #text(fill: blue)[blue], #text(fill: rgb("#8e44ad"))[purple]
+#text(fill: orange)[$E = m c^2$]
+```
+
+The site's visual appearance is controlled by CSS, so you currently cannot directly change the text #text(size: 14pt)[size] or #text(font: "Liu Jian Mao Cao")[font] in Typst. If you want to customize them, add your own CSS rules in `assets/custom.css`.
+
+```typ
+You currently cannot directly change the text #text(size: 14pt)[size] or #text(font: "Liu Jian Mao Cao")[font] in Typst.
 ```
 
 

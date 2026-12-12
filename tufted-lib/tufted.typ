@@ -8,12 +8,13 @@
 #import "links.typ": icon-link, template-links
 #import "metadata.typ": metadata
 #import "byline.typ": template-byline
+#import "text-style.typ": template-text-style
 
 /// The main wrapper function of Tufted Blog Template.
 ///
 /// Builds the document shell, metadata, styles and scripts, navigation, article,
-/// and footer. The template also installs show rules for figures, notes,
-/// references, math, links, and article bylines.
+/// and footer. The template also installs show rules for text colors, figures,
+/// notes, references, math, links, and article bylines.
 ///
 /// - `header-links`: Dictionary mapping navigation URLs to visible labels.
 /// - `tags`: Article tag strings, normalized and exported for the catalogue.
@@ -77,6 +78,7 @@
   content,
 ) = {
   // Apply styling
+  show: template-text-style
   show: template-math
   show: template-refs
   show: template-notes

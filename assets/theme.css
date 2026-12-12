@@ -37,6 +37,7 @@ CSS CUSTOM PROPERTIES (Theme Variables)
 	--theme-icon: #555;
 	--theme-back-to-top: #555;
 	--theme-back-to-top-hover: #111;
+	--theme-text-color-min-lightness: 0;
 }
 
 /* Dark mode variables */
@@ -68,6 +69,8 @@ html:not([data-theme]) {
 	--theme-icon: #bbb;
 	--theme-back-to-top: #bbb;
 	--theme-back-to-top-hover: #fff;
+	/* Lift dark custom text colors to stay readable on the dark background */
+	--theme-text-color-min-lightness: 0.72;
 }
 
 /* System preference: only apply dark variables when no explicit theme is set */
@@ -99,6 +102,7 @@ html:not([data-theme]) {
 		--theme-icon: #555;
 		--theme-back-to-top: #555;
 		--theme-back-to-top-hover: #111;
+		--theme-text-color-min-lightness: 0;
 	}
 }
 
@@ -199,6 +203,20 @@ table tbody tr:hover {
 .math-inline > svg,
 .math-block > svg {
 	filter: var(--theme-math-filter);
+}
+
+/* Text colors set in Typst, e.g. #text(fill: red)[...] */
+.typst-color {
+	color: var(--typst-color);
+}
+
+/* Keep hue and chroma, raise OKLCH lightness to the theme minimum */
+@supports (color: oklch(from red l c h)) {
+	.typst-color {
+		color: oklch(
+			from var(--typst-color) max(l, var(--theme-text-color-min-lightness)) c h
+		);
+	}
 }
 
 /*******************************************************************************

@@ -230,6 +230,7 @@ Tufted-Blog-Template/
 │   ├── layout.typ             # Page layout definitions
 │   ├── metadata.typ           # SEO metadata and RSS links
 │   ├── byline.typ             # Article author, date, and extra information
+│   ├── text-style.typ         # Text style (color) conversion
 │   ├── blog-entry.typ         # Blog index entries
 │   ├── links.typ              # Link behavior
 │   ├── math.typ               # Mathematics formula handling

@@ -1408,12 +1408,16 @@ def extract_post_content(index_html: Path, article_url: str) -> str:
                 continue
             if name == "style" and not in_svg:
                 # Preserve text emphasis and syntax colors, not website positioning.
-                value = ";".join(
-                    declaration
-                    for declaration in (value or "").split(";")
-                    if declaration.partition(":")[0].strip().lower()
-                    in parser.TEXT_STYLES
-                )
+                # Feed readers lack the site CSS, so Typst text colors become plain colors.
+                declarations = []
+                for declaration in (value or "").split(";"):
+                    prop, _, prop_value = declaration.partition(":")
+                    prop = prop.strip().lower()
+                    if prop == "--typst-color":
+                        prop = "color"
+                    if prop in parser.TEXT_STYLES:
+                        declarations.append(f"{prop}: {prop_value.strip()}")
+                value = "; ".join(declarations)
                 if not value:
                     continue
             if name in {"href", "src", "poster", "xlink:href"} and value:
