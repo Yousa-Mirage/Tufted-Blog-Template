@@ -15,6 +15,7 @@ Development updates will be recorded here.
 - Feature: Added the `favicon` parameter for custom ICO tab icons, defaulting to `/assets/favicon.ico`
 - Feature: Added an RSS subscription icon to the navigation bar when RSS is configured (#51)
 - Feature: Added the `header-icons` parameter and `tufted.icon-link()` function to support custom SVG icon links in the navigation bar
+- Fix: `blog-entry` no longer appends a slash to files such as `CV.pdf` or anchors such as `#intro`, and adds the slash before any anchor or query in other paths
 - Fix: `mailto:`, `tel:`, and other non-web links no longer open in a new tab, and relative site paths starting with `http` are no longer treated as external links
 - Fix: Builds now show Typst warnings (ignoring the experimental HTML export notice and missing web font warnings), and an error shared by several pages is shown only once
 - Fix: Numbered block equations now show their numbers on the web, matching the numbers used in references
